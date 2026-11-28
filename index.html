@@ -45,7 +45,6 @@
         .fade-in { animation: fadeIn 0.4s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Custom Date Input Icon */
         input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.6); cursor: pointer; }
     </style>
 </head>
@@ -64,12 +63,11 @@
         </div>
         
         <div class="flex items-center gap-2">
-            <!-- Filter Button (Fixing the Native Select Bug) -->
+            <!-- Filter Button -->
             <button onclick="openFilterModal()" class="bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-zinc-700/50 flex items-center gap-1.5 transition">
                 <i class="fas fa-calendar-day text-blue-400"></i>
                 <span id="header-filter-text">Bulan Ini</span>
             </button>
-            <!-- Settings -->
             <button onclick="toggleModal('settings-modal')" class="w-8 h-8 rounded-full bg-zinc-800/50 flex items-center justify-center text-zinc-400 hover:text-white border border-zinc-800 transition">
                 <i class="fas fa-cog"></i>
             </button>
@@ -84,7 +82,6 @@
             
             <!-- Hero Balance Card -->
             <div class="bg-zinc-900 border border-zinc-800/80 rounded-[2rem] p-6 shadow-2xl relative overflow-hidden">
-                <!-- Decorative Gradients -->
                 <div class="absolute top-0 right-0 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
                 <div class="absolute bottom-0 left-0 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl -ml-10 -mb-10"></div>
                 
@@ -92,7 +89,6 @@
                     <p class="text-[11px] font-medium text-zinc-400 mb-1">Total Saldo Aktif</p>
                     <h2 class="text-4xl font-extrabold text-white mb-6 tracking-tight" id="total-balance">Rp 0</h2>
                     
-                    <!-- Budget Section -->
                     <div class="bg-zinc-950/50 rounded-2xl p-4 mb-5 border border-zinc-800/50">
                         <div class="flex justify-between items-center mb-2.5">
                             <p class="text-xs font-semibold text-zinc-300" id="budget-text">Budget: Rp 0</p>
@@ -104,7 +100,6 @@
                         <p class="text-[10px] font-medium text-zinc-500 text-right mt-1.5" id="budget-percent">0% terpakai</p>
                     </div>
 
-                    <!-- Mini Stats -->
                     <div class="flex justify-between items-center bg-zinc-800/30 rounded-xl p-3 border border-zinc-700/30">
                         <div class="flex-1 text-center">
                             <p class="text-[9px] text-zinc-500 font-semibold uppercase tracking-wider mb-1">Masuk</p>
@@ -180,7 +175,6 @@
             <li class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-zinc-500 hover:text-zinc-300 cursor-pointer transition-colors" onclick="switchTab('transactions')">
                 <i class="fas fa-list-alt text-lg mb-1"></i><span class="text-[9px] font-semibold">Riwayat</span>
             </li>
-            <!-- Space for FAB -->
             <li class="flex-1"></li> 
             <li class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-zinc-500 hover:text-zinc-300 cursor-pointer transition-colors" onclick="switchTab('analysis')">
                 <i class="fas fa-chart-pie text-lg mb-1"></i><span class="text-[9px] font-semibold">Analisa</span>
@@ -198,7 +192,6 @@
 
     <!-- ================= MODALS ================= -->
     
-    <!-- 1. Filter Bulan Modal (Pengganti Dropdown Header) -->
     <div id="filter-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex justify-center items-end sm:items-center p-4 backdrop-blur-sm">
         <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 w-full max-w-sm modal-enter" id="filter-modal-content">
             <div class="flex justify-between items-center mb-5">
@@ -219,7 +212,6 @@
         </div>
     </div>
 
-    <!-- 2. Modal Transaksi (Add) -->
     <div id="add-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex justify-center items-end p-2 sm:p-4 backdrop-blur-sm">
         <div class="bg-zinc-900 border border-zinc-800 rounded-[2rem] p-5 w-full max-w-md modal-enter max-h-[90vh] overflow-y-auto hide-scrollbar" id="add-modal-content">
             <div class="flex justify-between items-center mb-5">
@@ -284,7 +276,6 @@
         </div>
     </div>
 
-    <!-- 3. Modal Target Nabung -->
     <div id="goal-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex justify-center items-end p-4 backdrop-blur-sm">
         <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 w-full max-w-md modal-enter" id="goal-modal-content">
             <div class="flex justify-between items-center mb-5">
@@ -294,4 +285,8 @@
             <form onsubmit="handleGoalSubmit(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-zinc-400 mb-1">Nama Target</label>
-                    <input type="text" id="goal-name" required class="w-full bg-zinc-8
+                    <input type="text" id="goal-name" required class="w-full bg-zinc-800 border border-zinc-700 text-white rounded-xl p-3 text-sm outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1">Nominal Target (Rp)</label>
+                    <input type="number" id="goal-amount" required class="w-full text-2xl font-bold bg-transparent border-b-2 border-zinc-700 focus:bo
