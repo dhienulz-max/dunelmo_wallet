@@ -3,85 +3,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#2563EB">
+    <meta name="theme-color" content="#111827">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="DompetKu">
     
-    <title>DompetKu - Keuangan Pribadi</title>
+    <title>DompetKu - Dark Pro AI</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        
-        /* Mematikan Auto-Refresh Bawaan Android Secara Total */
         html, body { 
             overscroll-behavior-y: none !important; 
             font-family: 'Inter', sans-serif; 
-            background-color: #f3f4f6;
+            background-color: #111827; 
+            color: #F3F4F6;
             -webkit-overflow-scrolling: touch;
         }
-        
-        .glass { background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(10px); }
+        .glass-dark { background: rgba(31, 41, 55, 0.85); backdrop-filter: blur(12px); border-top: 1px solid #374151; }
+        .card-dark { background-color: #1F2937; border: 1px solid #374151; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
         .fade-in { animation: fadeIn 0.3s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
     </style>
 </head>
-<body class="text-gray-800 antialiased relative min-h-screen">
+<body class="antialiased relative min-h-screen flex flex-col">
 
-    <!-- Header (Fixed di Atas) -->
-    <header class="fixed top-0 w-full z-40 bg-blue-600 text-white p-4 pt-6 shadow-md flex justify-between items-center">
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-40 bg-gray-900 border-b border-gray-800 text-white p-4 pt-6 flex justify-between items-center">
         <div>
-            <h1 class="text-xl font-bold">DompetKu</h1>
-            <p class="text-xs text-blue-200"><i class="fas fa-check-circle text-green-300"></i> Tersimpan di HP</p>
+            <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-teal-400">DompetKu</h1>
+            <p class="text-[10px] text-gray-400"><i class="fas fa-bolt text-teal-400"></i> AI Powered</p>
         </div>
         <div class="flex items-center gap-3">
             <div class="flex gap-1 text-xs">
-                <select id="global-month" onchange="updateDashboard()" class="bg-blue-700 text-white p-1 rounded font-medium outline-none"></select>
-                <select id="global-year" onchange="updateDashboard()" class="bg-blue-700 text-white p-1 rounded font-medium outline-none"></select>
+                <select id="global-month" onchange="updateDashboard()" class="bg-gray-800 border border-gray-700 text-white p-1 rounded outline-none focus:border-blue-500"></select>
+                <select id="global-year" onchange="updateDashboard()" class="bg-gray-800 border border-gray-700 text-white p-1 rounded outline-none focus:border-blue-500"></select>
             </div>
-            <button onclick="toggleSettings()" class="text-blue-100 hover:text-white transition text-lg p-1">
+            <button onclick="toggleSettings()" class="text-gray-400 hover:text-white transition text-lg p-1">
                 <i class="fas fa-cog"></i>
             </button>
         </div>
     </header>
 
-    <!-- Main Content Area (Padding Top biar ga ketutupan Header, Padding Bottom buat Navbar) -->
-    <main class="pt-24 pb-28 px-4 relative" id="main-content">
+    <!-- Main Content -->
+    <main class="pt-24 pb-28 px-4 flex-1 overflow-y-auto hide-scrollbar" id="main-content">
         
         <!-- VIEW: BERANDA -->
-        <div id="view-home" class="view-section fade-in space-y-6">
-            <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl p-5 text-white shadow-lg">
-                <p class="text-sm text-blue-100 mb-1">Saldo Uang Aktif (Bulan Ini)</p>
-                <h2 class="text-3xl font-bold mb-4" id="total-balance">Rp 0</h2>
-                <div class="flex justify-between border-t border-blue-400 pt-3">
-                    <div class="text-left">
-                        <p class="text-[10px] text-blue-200">Masuk</p>
-                        <p class="text-xs font-semibold" id="total-income">+ Rp 0</p>
+        <div id="view-home" class="view-section fade-in space-y-5">
+            <!-- Saldo & Budget Card -->
+            <div class="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl"><i class="fas fa-wallet"></i></div>
+                <div class="flex justify-between items-start mb-1">
+                    <p class="text-xs text-gray-400">Sisa Saldo Aktif</p>
+                    <button onclick="setBudget()" class="text-[10px] bg-blue-600/20 text-blue-400 px-2 py-1 rounded border border-blue-500/30">Atur Budget</button>
+                </div>
+                <h2 class="text-3xl font-bold mb-4 text-white" id="total-balance">Rp 0</h2>
+                
+                <!-- Sisa Budget Progress -->
+                <div class="mb-4">
+                    <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                        <span id="budget-text">Budget: Rp 0</span>
+                        <span id="budget-percent">0% Terpakai</span>
                     </div>
-                    <div class="text-center">
-                        <p class="text-[10px] text-blue-200">Ditabung</p>
-                        <p class="text-xs font-semibold text-blue-100" id="total-saved">Rp 0</p>
+                    <div class="w-full bg-gray-700 h-1.5 rounded-full overflow-hidden">
+                        <div id="budget-bar" class="bg-blue-500 h-1.5 rounded-full" style="width: 0%"></div>
                     </div>
-                    <div class="text-right">
-                        <p class="text-[10px] text-blue-200">Keluar</p>
-                        <p class="text-xs font-semibold text-red-200" id="total-expense">- Rp 0</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 border-t border-gray-700 pt-3">
+                    <div>
+                        <p class="text-[9px] text-gray-400">Pemasukan</p>
+                        <p class="text-xs font-semibold text-green-400" id="total-income">+ Rp 0</p>
+                    </div>
+                    <div>
+                        <p class="text-[9px] text-gray-400">Pengeluaran</p>
+                        <p class="text-xs font-semibold text-red-400" id="total-expense">- Rp 0</p>
+                    </div>
+                    <div>
+                        <p class="text-[9px] text-gray-400">Hari Ini</p>
+                        <p class="text-xs font-semibold text-orange-400" id="daily-expense">- Rp 0</p>
                     </div>
                 </div>
             </div>
 
+            <!-- Quick Categories -->
             <div>
-                <h3 class="font-bold text-gray-700 mb-3 flex items-center"><i class="fas fa-chart-pie text-blue-500 mr-2"></i> Kategori Pengeluaran</h3>
+                <h3 class="font-semibold text-sm text-gray-300 mb-3"><i class="fas fa-chart-pie text-blue-400 mr-2"></i> Pengeluaran Terbesar</h3>
                 <div class="grid grid-cols-3 gap-3" id="quick-categories"></div>
             </div>
 
+            <!-- Recent Trans -->
             <div>
                 <div class="flex justify-between items-end mb-3">
-                    <h3 class="font-bold text-gray-700 flex items-center"><i class="fas fa-history text-blue-500 mr-2"></i> Transaksi Terakhir</h3>
-                    <button onclick="switchTab('transactions')" class="text-xs text-blue-500 font-medium">Lihat Semua</button>
+                    <h3 class="font-semibold text-sm text-gray-300"><i class="fas fa-history text-blue-400 mr-2"></i> Transaksi Terakhir</h3>
+                    <button onclick="switchTab('transactions')" class="text-[10px] text-blue-400">Lihat Semua</button>
                 </div>
                 <div class="space-y-3" id="recent-transactions"></div>
             </div>
@@ -89,133 +110,118 @@
 
         <!-- VIEW: TRANSAKSI -->
         <div id="view-transactions" class="view-section hidden fade-in space-y-4">
-            <h2 class="font-bold text-xl text-gray-800">Riwayat Transaksi</h2>
+            <h2 class="font-bold text-lg text-white">Riwayat Transaksi</h2>
             <div class="space-y-3" id="all-transactions"></div>
         </div>
 
         <!-- VIEW: ANALISA -->
-        <div id="view-analysis" class="view-section hidden fade-in space-y-6">
-            <h2 class="font-bold text-xl text-gray-800">Analisa Pengeluaran</h2>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex justify-center">
-                <div class="w-full max-w-[280px]">
-                    <canvas id="expenseChart" width="300" height="300"></canvas>
-                </div>
+        <div id="view-analysis" class="view-section hidden fade-in space-y-5">
+            <h2 class="font-bold text-lg text-white">Analisa Pengeluaran</h2>
+            <div class="card-dark p-4 rounded-2xl flex justify-center">
+                <div class="w-full max-w-[260px]"><canvas id="expenseChart" width="300" height="300"></canvas></div>
             </div>
-            <div id="analysis-insights" class="bg-blue-50 p-4 rounded-xl border border-blue-100">
-                <h4 class="text-sm font-bold text-blue-800 mb-1"><i class="fas fa-lightbulb text-yellow-500 mr-1"></i> Insight</h4>
-                <p class="text-xs text-blue-600" id="insight-text">Catat pengeluaran Anda untuk melihat analisa di sini.</p>
+            <div class="bg-blue-900/20 p-4 rounded-xl border border-blue-500/20">
+                <h4 class="text-xs font-bold text-blue-400 mb-1"><i class="fas fa-lightbulb text-yellow-400 mr-1"></i> Insight</h4>
+                <p class="text-xs text-blue-200/70" id="insight-text">Catat pengeluaran Anda untuk melihat analisa di sini.</p>
             </div>
         </div>
 
         <!-- VIEW: TARGET NABUNG -->
         <div id="view-goals" class="view-section hidden fade-in space-y-4">
             <div class="flex justify-between items-center mb-4">
-                <h2 class="font-bold text-xl text-gray-800">Target Nabung</h2>
-                <button onclick="toggleGoalModal()" class="text-blue-600 bg-blue-100 px-3 py-1 rounded-full text-xs font-bold hover:bg-blue-200 transition"><i class="fas fa-plus"></i> Tambah</button>
+                <h2 class="font-bold text-lg text-white">Target Nabung</h2>
+                <button onclick="toggleGoalModal()" class="text-teal-400 bg-teal-900/30 px-3 py-1.5 rounded border border-teal-500/30 text-xs font-bold"><i class="fas fa-plus"></i> Tambah</button>
             </div>
             <div id="goals-list" class="space-y-4"></div>
         </div>
     </main>
 
-    <!-- Floating Action Button -->
-    <button onclick="toggleAddModal()" class="fixed bottom-20 right-4 bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30 hover:bg-blue-700 transition transform active:scale-95">
+    <!-- FAB -->
+    <button onclick="toggleAddModal()" class="fixed bottom-20 right-4 bg-gradient-to-br from-blue-500 to-indigo-600 text-white w-14 h-14 rounded-full shadow-lg shadow-blue-900/50 flex items-center justify-center text-xl z-30 transform active:scale-95 transition">
         <i class="fas fa-plus"></i>
     </button>
 
-    <!-- Bottom Navigation Bar (Fixed di Bawah) -->
-    <nav class="glass border-t border-gray-200 fixed bottom-0 w-full px-6 py-3 pb-safe z-30">
+    <!-- Bottom Nav -->
+    <nav class="glass-dark fixed bottom-0 w-full px-6 py-3 pb-safe z-30">
         <ul class="flex justify-between items-center">
-            <li class="nav-item active flex flex-col items-center text-blue-600 cursor-pointer w-1/4" onclick="switchTab('home')">
-                <i class="fas fa-home text-xl mb-1"></i><span class="text-[10px] font-medium">Beranda</span>
+            <li class="nav-item active flex flex-col items-center text-blue-400 cursor-pointer w-1/4" onclick="switchTab('home')">
+                <i class="fas fa-home text-lg mb-1"></i><span class="text-[9px] font-medium">Beranda</span>
             </li>
-            <li class="nav-item flex flex-col items-center text-gray-400 cursor-pointer w-1/4" onclick="switchTab('transactions')">
-                <i class="fas fa-list-alt text-xl mb-1"></i><span class="text-[10px] font-medium">Riwayat</span>
+            <li class="nav-item flex flex-col items-center text-gray-500 cursor-pointer w-1/4" onclick="switchTab('transactions')">
+                <i class="fas fa-list-alt text-lg mb-1"></i><span class="text-[9px] font-medium">Riwayat</span>
             </li>
-            <li class="nav-item flex flex-col items-center text-gray-400 cursor-pointer w-1/4" onclick="switchTab('analysis')">
-                <i class="fas fa-chart-line text-xl mb-1"></i><span class="text-[10px] font-medium">Analisa</span>
+            <li class="nav-item flex flex-col items-center text-gray-500 cursor-pointer w-1/4" onclick="switchTab('analysis')">
+                <i class="fas fa-chart-line text-lg mb-1"></i><span class="text-[9px] font-medium">Analisa</span>
             </li>
-            <li class="nav-item flex flex-col items-center text-gray-400 cursor-pointer w-1/4" onclick="switchTab('goals')">
-                <i class="fas fa-bullseye text-xl mb-1"></i><span class="text-[10px] font-medium">Target</span>
+            <li class="nav-item flex flex-col items-center text-gray-500 cursor-pointer w-1/4" onclick="switchTab('goals')">
+                <i class="fas fa-bullseye text-lg mb-1"></i><span class="text-[9px] font-medium">Target</span>
             </li>
         </ul>
     </nav>
 
-    <!-- Modal Pengaturan & Backup Anti-Crash -->
-    <div id="settings-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex justify-center items-center p-4 transition-opacity opacity-0">
-        <div class="bg-white rounded-3xl p-6 w-full max-w-sm transform scale-95 transition-transform duration-300" id="settings-modal-content">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-bold text-gray-800">Backup & Restore</h2>
-                <button onclick="toggleSettings()" class="text-gray-400 hover:text-gray-600 p-2"><i class="fas fa-times text-xl"></i></button>
-            </div>
-            
-            <div class="space-y-3">
-                <p class="text-xs text-gray-500 mb-2">Amankan data Anda dari kehilangan (Anti-Crash Mode):</p>
-                <button onclick="backupShare()" class="w-full bg-blue-100 text-blue-700 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm">
-                    <i class="fas fa-share-alt"></i> Bagikan (Kirim ke WA/Drive)
-                </button>
-                <button onclick="backupCopy()" class="w-full bg-gray-100 text-gray-700 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm">
-                    <i class="fas fa-copy"></i> Salin Kode Backup
-                </button>
-
-                <hr class="my-3 border-gray-200">
-                <p class="text-xs text-gray-500 mb-2">Pulihkan Data (Restore):</p>
-                
-                <button onclick="document.getElementById('file-upload').click()" class="w-full bg-green-100 text-green-700 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm">
-                    <i class="fas fa-folder-open"></i> Buka File Backup (.json)
-                </button>
-                <input type="file" id="file-upload" class="hidden" accept=".json" onchange="restoreData(event)">
-
-                <button onclick="restorePaste()" class="w-full bg-gray-100 text-gray-700 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm">
-                    <i class="fas fa-paste"></i> Tempel Kode Backup
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- Modal Transaksi -->
-    <div id="add-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex flex-col justify-end transition-opacity opacity-0">
-        <div class="bg-white rounded-t-3xl p-6 transform translate-y-full transition-transform duration-300 max-h-[90vh] overflow-y-auto" id="add-modal-content">
+    <div id="add-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex flex-col justify-end transition-opacity opacity-0 backdrop-blur-sm">
+        <div class="bg-gray-900 border-t border-gray-800 rounded-t-3xl p-5 transform translate-y-full transition-transform duration-300 max-h-[90vh] overflow-y-auto" id="add-modal-content">
             <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-bold text-gray-800">Catat Transaksi</h2>
-                <button onclick="toggleAddModal()" class="text-gray-400 hover:text-gray-600 p-2"><i class="fas fa-times text-xl"></i></button>
+                <h2 class="text-lg font-bold text-white">Catat Transaksi</h2>
+                <button onclick="toggleAddModal()" class="text-gray-400 hover:text-white p-2"><i class="fas fa-times text-lg"></i></button>
+            </div>
+
+            <!-- SMART INPUT AI: Teks & Image Scanner -->
+            <div class="mb-4 bg-gray-800 p-3 rounded-xl border border-teal-500/30">
+                <label class="block text-[10px] font-bold text-teal-400 mb-2"><i class="fas fa-robot"></i> FreeLLMAPI Auto-Input (Teks / Foto Struk)</label>
+                <div class="flex gap-2 mb-1">
+                    <input type="text" id="ai-text" class="flex-1 bg-gray-900 border border-gray-700 text-white rounded-lg p-2 text-xs outline-none focus:border-teal-400 transition" placeholder="Cth: 7000 makanan paylater">
+                    
+                    <label class="bg-gray-700 text-gray-300 px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-600 transition flex items-center justify-center">
+                        <i class="fas fa-camera"></i>
+                        <input type="file" id="ai-image" accept="image/*" class="hidden" onchange="previewAIImage(this)">
+                    </label>
+                    
+                    <button type="button" onclick="processAI()" class="bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg font-bold transition">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div id="ai-img-preview" class="hidden text-[10px] text-teal-300 mb-1 mt-1"><i class="fas fa-image"></i> Gambar siap diproses...</div>
+                <div id="ai-loading" class="hidden text-[10px] text-teal-400 mt-2 animate-pulse"><i class="fas fa-spinner fa-spin"></i> AI sedang menganalisa data...</div>
             </div>
             
-            <div class="flex bg-gray-100 rounded-lg p-1 mb-4 gap-1">
-                <button id="btn-type-expense" onclick="setTxType('expense')" class="flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-md bg-white shadow-sm text-red-500">Pengeluaran</button>
-                <button id="btn-type-income" onclick="setTxType('income')" class="flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-md text-gray-500">Pemasukan</button>
-                <button id="btn-type-debt" onclick="setTxType('debt')" class="flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-md text-gray-500">Hutang</button>
-                <button id="btn-type-saving" onclick="setTxType('saving')" class="flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-md text-gray-500">Nabung</button>
+            <div class="flex bg-gray-800 rounded-lg p-1 mb-4 gap-1 border border-gray-700">
+                <button id="btn-type-expense" onclick="setTxType('expense')" class="flex-1 py-2 text-[10px] font-bold rounded-md bg-gray-700 text-red-400 shadow-sm transition">Pengeluaran</button>
+                <button id="btn-type-income" onclick="setTxType('income')" class="flex-1 py-2 text-[10px] font-bold rounded-md text-gray-400 transition">Pemasukan</button>
+                <button id="btn-type-debt" onclick="setTxType('debt')" class="flex-1 py-2 text-[10px] font-bold rounded-md text-gray-400 transition">Hutang</button>
+                <button id="btn-type-saving" onclick="setTxType('saving')" class="flex-1 py-2 text-[10px] font-bold rounded-md text-gray-400 transition">Nabung</button>
             </div>
 
-            <form id="tx-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+            <form id="tx-form" onsubmit="handleFormSubmit(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Nominal (Rp)</label>
-                    <input type="number" id="tx-amount" required class="w-full text-2xl font-bold bg-transparent border-b-2 border-gray-200 focus:border-blue-500 outline-none pb-1 text-gray-800" placeholder="0">
+                    <label class="block text-[10px] font-medium text-gray-400 mb-1">Nominal (Rp)</label>
+                    <input type="number" id="tx-amount" required class="w-full text-2xl font-bold bg-transparent border-b border-gray-700 focus:border-blue-500 outline-none pb-1 text-white" placeholder="0">
                 </div>
                 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label id="label-category" class="block text-xs font-medium text-gray-500 mb-1">Kategori</label>
-                        <select id="tx-category" required class="w-full bg-gray-50 border border-gray-200 text-gray-700 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500"></select>
+                        <label id="label-category" class="block text-[10px] font-medium text-gray-400 mb-1">Kategori</label>
+                        <select id="tx-category" required class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-blue-500"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Tanggal</label>
-                        <input type="date" id="tx-date" required class="w-full bg-gray-50 border border-gray-200 text-gray-700 rounded-lg p-2 text-sm outline-none focus:border-blue-500">
+                        <label class="block text-[10px] font-medium text-gray-400 mb-1">Tanggal</label>
+                        <input type="date" id="tx-date" required class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-blue-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Sumber Dana</label>
-                        <select id="tx-source" onchange="checkNewSource(this)" class="w-full bg-gray-50 border border-gray-200 text-gray-700 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500"></select>
+                        <label class="block text-[10px] font-medium text-gray-400 mb-1">Sumber Dana</label>
+                        <select id="tx-source" onchange="checkNewSource(this)" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-blue-500"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Catatan</label>
-                        <input type="text" id="tx-note" class="w-full bg-gray-50 border border-gray-200 text-gray-700 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500" placeholder="Opsional">
+                        <label class="block text-[10px] font-medium text-gray-400 mb-1">Catatan Tambahan</label>
+                        <input type="text" id="tx-note" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-blue-500" placeholder="Opsional">
                     </div>
                 </div>
                 
-                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3.5 rounded-xl hover:bg-blue-700 mt-2 shadow-lg shadow-blue-500/30">
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3.5 rounded-xl hover:bg-blue-500 mt-2 shadow-lg shadow-blue-900/50 transition">
                     Simpan Transaksi
                 </button>
             </form>
@@ -223,411 +229,62 @@
     </div>
 
     <!-- Modal Target Nabung -->
-    <div id="goal-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex flex-col justify-end transition-opacity opacity-0">
-        <div class="bg-white rounded-t-3xl p-6 transform translate-y-full transition-transform duration-300" id="goal-modal-content">
+    <div id="goal-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex flex-col justify-end transition-opacity opacity-0 backdrop-blur-sm">
+        <div class="bg-gray-900 border-t border-gray-800 rounded-t-3xl p-6 transform translate-y-full transition-transform duration-300" id="goal-modal-content">
             <div class="flex justify-between items-center mb-5">
-                <h2 class="text-xl font-bold text-gray-800">Tambah Target Nabung</h2>
-                <button onclick="toggleGoalModal()" class="text-gray-400 hover:text-gray-600 p-2"><i class="fas fa-times text-xl"></i></button>
+                <h2 class="text-lg font-bold text-white">Tambah Target</h2>
+                <button onclick="toggleGoalModal()" class="text-gray-400 hover:text-white p-2"><i class="fas fa-times text-lg"></i></button>
             </div>
             <form id="goal-form" onsubmit="handleGoalSubmit(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Nama Target</label>
-                    <input type="text" id="goal-name" required class="w-full bg-gray-50 border border-gray-200 text-gray-700 rounded-lg p-3 text-sm outline-none focus:border-blue-500" placeholder="Contoh: Beli HP Baru, Dana Darurat">
+                    <label class="block text-xs font-medium text-gray-400 mb-1">Nama Target</label>
+                    <input type="text" id="goal-name" required class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3 text-sm outline-none focus:border-teal-500" placeholder="Cth: Dana Darurat">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Target Dana (Rp)</label>
-                    <input type="number" id="goal-amount" required class="w-full text-2xl font-bold bg-transparent border-b-2 border-gray-200 focus:border-blue-500 outline-none pb-2 text-gray-800" placeholder="0">
+                    <label class="block text-xs font-medium text-gray-400 mb-1">Target Dana (Rp)</label>
+                    <input type="number" id="goal-amount" required class="w-full text-2xl font-bold bg-transparent border-b border-gray-700 focus:border-teal-500 outline-none pb-2 text-white" placeholder="0">
                 </div>
-                <button type="submit" class="w-full bg-green-600 text-white font-bold py-3.5 rounded-xl hover:bg-green-700 mt-4 shadow-lg shadow-green-500/30">
+                <button type="submit" class="w-full bg-teal-600 text-white font-bold py-3.5 rounded-xl hover:bg-teal-500 mt-4 shadow-lg shadow-teal-900/50">
                     Simpan Target
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Notification Toast -->
-    <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg transition-all duration-300 opacity-0 -translate-y-4 pointer-events-none z-50 flex items-center">
-        <i class="fas fa-check-circle text-green-400 mr-2"></i><span id="toast-msg">Notifikasi</span>
+    <!-- Modal Pengaturan & Backup -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex justify-center items-center p-4 transition-opacity opacity-0 backdrop-blur-sm">
+        <div class="bg-gray-900 border border-gray-800 rounded-3xl p-6 w-full max-w-sm transform scale-95 transition-transform duration-300 shadow-2xl overflow-y-auto max-h-[90vh]" id="settings-modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-white">Pengaturan</h2>
+                <button onclick="toggleSettings()" class="text-gray-400 hover:text-white p-2"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <!-- Konfigurasi API FreeLLMAPI -->
+            <div class="space-y-2 mb-4">
+                <p class="text-xs font-bold text-teal-400 mb-2"><i class="fas fa-network-wired"></i> Konfigurasi FreeLLMAPI</p>
+                <input type="text" id="setting-ai-url" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-teal-500" placeholder="Base URL (cth: http://127.0.0.1:31415/v1)" onchange="localStorage.setItem('freellmapi_url', this.value)">
+                <input type="password" id="setting-ai-key" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-teal-500" placeholder="API Key (Opsional: fla_...)" onchange="localStorage.setItem('freellmapi_key', this.value)">
+                <p class="text-[9px] text-gray-500">Disimpan aman di lokal HP. URL bebas diarahkan ke local router atau cloud proxy.</p>
+            </div>
+
+            <hr class="my-3 border-gray-800">
+
+            <!-- Fitur Backup -->
+            <div class="space-y-3">
+                <p class="text-xs font-bold text-blue-400 mb-2"><i class="fas fa-database"></i> Backup & Restore</p>
+                <button onclick="backupShare()" class="w-full bg-blue-900/30 text-blue-400 border border-blue-800 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm"><i class="fas fa-share-alt"></i> Bagikan (WA/Drive)</button>
+                <button onclick="backupCopy()" class="w-full bg-gray-800 text-gray-300 border border-gray-700 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm"><i class="fas fa-copy"></i> Salin Kode Backup</button>
+                <button onclick="document.getElementById('file-upload').click()" class="w-full bg-teal-900/30 text-teal-400 border border-teal-800 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm mt-2"><i class="fas fa-folder-open"></i> Buka File .json</button>
+                <input type="file" id="file-upload" class="hidden" accept=".json" onchange="restoreData(event)">
+                <button onclick="restorePaste()" class="w-full bg-gray-800 text-gray-300 border border-gray-700 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm"><i class="fas fa-paste"></i> Tempel Kode</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-gray-800 border border-gray-700 text-white px-4 py-2 rounded-full text-xs font-medium shadow-2xl transition-all duration-300 opacity-0 -translate-y-4 pointer-events-none z-[60] flex items-center">
+        <i class="fas fa-check-circle text-teal-400 mr-2"></i><span id="toast-msg">Notifikasi</span>
     </div>
 
     <script>
-        const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-        
-        const today = new Date();
-        let currentFilteredMonth = today.getMonth();
-        let currentFilteredYear = today.getFullYear();
-
-        const monthSelect = document.getElementById('global-month');
-        const yearSelect = document.getElementById('global-year');
-        months.forEach((m, idx) => { monthSelect.innerHTML += `<option value="${idx}" ${idx === currentFilteredMonth ? 'selected' : ''}>${m}</option>`; });
-        for(let y = 2025; y <= 2030; y++) { yearSelect.innerHTML += `<option value="${y}" ${y === currentFilteredYear ? 'selected' : ''}>${y}</option>`; }
-
-        let transactions = JSON.parse(localStorage.getItem('dompetku_data_v4')) || [];
-        transactions = transactions.map(tx => ({...tx, date: new Date(tx.date)}));
-        
-        let accounts = JSON.parse(localStorage.getItem('dompetku_accounts_v4')) || ['Tunai', 'BCA', 'Mandiri', 'GoPay'];
-        let goals = JSON.parse(localStorage.getItem('dompetku_goals_v4')) || [{ id: 1, name: 'Dana Darurat', target: 10000000 }];
-
-        let currentTxType = 'expense';
-        let expenseChartInstance = null;
-
-        const categoryColors = { 'Makanan': '#F59E0B', 'Transportasi': '#3B82F6', 'Belanja': '#EC4899', 'Tagihan': '#EF4444', 'Gaji': '#10B981', 'Hutang': '#8B5CF6', 'Lainnya': '#F97316' };
-        const categoryIcons = { 'Makanan': 'fas fa-hamburger text-yellow-500', 'Transportasi': 'fas fa-car text-blue-500', 'Belanja': 'fas fa-shopping-bag text-pink-500', 'Tagihan': 'fas fa-file-invoice-dollar text-red-500', 'Gaji': 'fas fa-wallet text-green-500', 'Hutang': 'fas fa-hand-holding-usd text-purple-500', 'Lainnya': 'fas fa-star text-orange-500' };
-
-        function formatRupiah(amount) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount); }
-        function formatDate(dateStr) { 
-            const d = new Date(dateStr);
-            return `${d.getDate()} ${months[d.getMonth()].substring(0,3)} ${d.getFullYear().toString().substring(2)}`; 
-        }
-
-        function saveDataToLocal() {
-            localStorage.setItem('dompetku_data_v4', JSON.stringify(transactions));
-            localStorage.setItem('dompetku_accounts_v4', JSON.stringify(accounts));
-            localStorage.setItem('dompetku_goals_v4', JSON.stringify(goals));
-        }
-
-        function updateDropdowns() {
-            const srcSelect = document.getElementById('tx-source');
-            srcSelect.innerHTML = accounts.map(a => `<option value="${a}">${a}</option>`).join('');
-            srcSelect.innerHTML += `<option value="NEW_ACC" class="text-blue-600 font-bold">+ Tambah Bank Baru...</option>`;
-        }
-
-        function checkNewSource(select) {
-            if (select.value === 'NEW_ACC') {
-                const newAcc = prompt("Masukkan Nama Bank / E-Wallet baru:");
-                if (newAcc && !accounts.includes(newAcc)) {
-                    accounts.push(newAcc);
-                    saveDataToLocal();
-                    updateDropdowns();
-                    select.value = newAcc;
-                } else {
-                    select.value = accounts[0];
-                }
-            }
-        }
-
-        function updateDashboard() {
-            currentFilteredMonth = parseInt(document.getElementById('global-month').value);
-            currentFilteredYear = parseInt(document.getElementById('global-year').value);
-
-            let totalIncome = 0; let totalExpense = 0; let totalSaving = 0; let categoriesTotal = {};
-            
-            transactions.forEach(tx => {
-                const txDate = new Date(tx.date);
-                if (txDate.getMonth() === currentFilteredMonth && txDate.getFullYear() === currentFilteredYear) {
-                    if (tx.type === 'income') totalIncome += tx.amount;
-                    else if (tx.type === 'expense' || tx.type === 'debt') { 
-                        let catName = tx.type === 'debt' ? 'Hutang' : tx.category;
-                        totalExpense += tx.amount; 
-                        categoriesTotal[catName] = (categoriesTotal[catName] || 0) + tx.amount; 
-                    } else if (tx.type === 'saving') {
-                        totalSaving += tx.amount;
-                    }
-                }
-            });
-
-            const currentBalance = totalIncome - totalExpense - totalSaving; 
-
-            document.getElementById('total-balance').innerText = formatRupiah(currentBalance);
-            document.getElementById('total-income').innerText = '+ ' + formatRupiah(totalIncome);
-            document.getElementById('total-expense').innerText = '- ' + formatRupiah(totalExpense);
-            document.getElementById('total-saved').innerText = formatRupiah(totalSaving);
-
-            const quickCatsDiv = document.getElementById('quick-categories');
-            quickCatsDiv.innerHTML = '';
-            const sortedCats = Object.keys(categoriesTotal).sort((a, b) => categoriesTotal[b] - categoriesTotal[a]).slice(0, 3);
-            
-            if (sortedCats.length === 0) quickCatsDiv.innerHTML = `<div class="col-span-3 text-center text-xs text-gray-400 py-4">Tidak ada aktivitas pengeluaran.</div>`;
-            else sortedCats.forEach(cat => {
-                quickCatsDiv.innerHTML += `
-                    <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center mb-1" style="background-color: ${categoryColors[cat] || '#ccc'}20"><i class="${categoryIcons[cat] || 'fas fa-receipt'}"></i></div>
-                        <p class="text-[10px] text-gray-500 font-medium mb-1">${cat}</p>
-                        <p class="text-xs font-bold text-gray-800">${formatRupiah(categoriesTotal[cat]).replace('Rp', '')}</p>
-                    </div>`;
-            });
-
-            renderTransactionLists(); 
-            updateAnalysisChart(categoriesTotal);
-            renderGoals();
-        }
-
-        function renderGoals() {
-            const list = document.getElementById('goals-list');
-            list.innerHTML = '';
-            
-            let goalSaved = {};
-            transactions.forEach(tx => { if (tx.type === 'saving') goalSaved[tx.category] = (goalSaved[tx.category] || 0) + tx.amount; });
-
-            if(goals.length === 0) {
-                list.innerHTML = '<p class="text-center text-gray-400 text-sm py-8 border-2 border-dashed border-gray-200 rounded-xl">Belum ada target nabung.</p>';
-                return;
-            }
-
-            goals.forEach(goal => {
-                let savedAmount = goalSaved[goal.id.toString()] || 0;
-                let percent = (savedAmount / goal.target) * 100;
-                if(percent > 100) percent = 100;
-                let colorClass = savedAmount >= goal.target ? 'green' : 'teal';
-
-                list.innerHTML += `
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden">
-                    <button onclick="deleteGoal(${goal.id})" class="absolute top-4 right-4 text-gray-300 hover:text-red-500 transition"><i class="fas fa-trash-alt"></i></button>
-                    <div class="flex justify-between items-start mb-2">
-                        <div class="pr-6"><h3 class="font-bold text-gray-800">${goal.name}</h3><p class="text-xs text-gray-500">Target: ${formatRupiah(goal.target)}</p></div>
-                    </div>
-                    <div class="mt-4">
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="font-semibold text-${colorClass}-500">${formatRupiah(savedAmount)}</span>
-                            <span class="text-gray-500">${percent.toFixed(1)}%</span>
-                        </div>
-                        <div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-${colorClass}-500 h-2.5 rounded-full" style="width: ${percent}%"></div></div>
-                    </div>
-                </div>`;
-            });
-        }
-
-        function renderTransactionLists() {
-            const filteredTx = transactions.filter(tx => {
-                const d = new Date(tx.date);
-                return d.getMonth() === currentFilteredMonth && d.getFullYear() === currentFilteredYear;
-            }).sort((a, b) => new Date(b.date) - new Date(a.date));
-
-            const recentDiv = document.getElementById('recent-transactions');
-            const allDiv = document.getElementById('all-transactions');
-            
-            recentDiv.innerHTML = filteredTx.length === 0 ? '<p class="text-center text-gray-400 text-sm py-4">Belum ada transaksi.</p>' : '';
-            allDiv.innerHTML = filteredTx.length === 0 ? '<p class="text-center text-gray-400 text-sm py-4">Belum ada transaksi di bulan ini.</p>' : '';
-
-            const createEl = (tx) => {
-                const isInc = tx.type === 'income'; const isSav = tx.type === 'saving'; const isDebt = tx.type === 'debt';
-                let sign = isInc ? '+' : '-';
-                
-                let color = isInc ? 'text-green-500' : (isSav ? 'text-teal-500' : (isDebt ? 'text-purple-500' : 'text-gray-800'));
-                let bgIcon = isInc ? 'bg-green-100' : (isSav ? 'bg-teal-100' : (isDebt ? 'bg-purple-100' : 'bg-gray-100'));
-                let icon = isInc ? 'fas fa-arrow-down text-green-500' : (isSav ? 'fas fa-piggy-bank text-teal-500' : (isDebt ? 'fas fa-hand-holding-usd text-purple-500' : (categoryIcons[tx.category] || 'fas fa-receipt text-gray-500')));
-
-                let displayCategory = tx.category;
-                if (isSav) {
-                    const goal = goals.find(g => g.id.toString() === tx.category.toString());
-                    displayCategory = goal ? `Nabung: ${goal.name}` : 'Target Terhapus';
-                } else if (isDebt) {
-                    displayCategory = 'Bayar Hutang';
-                }
-
-                const el = document.createElement('div');
-                el.className = 'bg-white p-3 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center';
-                el.innerHTML = `
-                    <div class="flex items-center overflow-hidden flex-1 mr-2">
-                        <div class="w-10 h-10 rounded-full ${bgIcon} flex items-center justify-center mr-3 shrink-0"><i class="${icon}"></i></div>
-                        <div class="truncate">
-                            <h4 class="text-sm font-bold text-gray-800 truncate">${displayCategory}</h4>
-                            <p class="text-[10px] text-gray-400 truncate">${tx.note || tx.source} • ${formatDate(tx.date)}</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center shrink-0 gap-3">
-                        <div class="text-right">
-                            <span class="text-sm font-bold ${color}">${sign} ${formatRupiah(tx.amount)}</span>
-                            <br><p class="text-[9px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded inline-block mt-0.5">${tx.source}</p>
-                        </div>
-                        <button onclick="deleteTransaction(${tx.id})" class="text-gray-300 hover:text-red-500 p-1 transition text-sm"><i class="fas fa-trash-alt"></i></button>
-                    </div>`;
-                return el;
-            };
-
-            filteredTx.slice(0, 5).forEach(tx => recentDiv.appendChild(createEl(tx)));
-            filteredTx.forEach(tx => allDiv.appendChild(createEl(tx)));
-        }
-
-        function updateAnalysisChart(catTotal) {
-            const labels = Object.keys(catTotal); const data = Object.values(catTotal);
-            const insightEl = document.getElementById('insight-text');
-            if (data.length > 0) insightEl.innerHTML = `Pengeluaran terbesar di periode ini adalah <b>${labels[data.indexOf(Math.max(...data))]}</b>.`;
-            else insightEl.innerHTML = `Belum ada data analisis pengeluaran bulan ini.`;
-
-            const ctx = document.getElementById('expenseChart').getContext('2d');
-            if (expenseChartInstance) {
-                expenseChartInstance.data.labels = labels; expenseChartInstance.data.datasets[0].data = data;
-                expenseChartInstance.data.datasets[0].backgroundColor = labels.map(l => categoryColors[l] || '#cbd5e1');
-                expenseChartInstance.update();
-            } else {
-                expenseChartInstance = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: { labels: labels, datasets: [{ data: data, backgroundColor: labels.map(l => categoryColors[l] || '#cbd5e1'), borderWidth: 0 }] },
-                    options: { responsive: true, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11 } } } } }
-                });
-            }
-        }
-
-        function deleteTransaction(id) {
-            if(confirm("Hapus transaksi ini secara permanen?")) {
-                transactions = transactions.filter(tx => tx.id !== id);
-                saveDataToLocal(); updateDashboard(); showToast('Transaksi dihapus!');
-            }
-        }
-
-        function switchTab(tabId) {
-            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.nav-item').forEach(el => { el.classList.remove('text-blue-600'); el.classList.add('text-gray-400'); });
-            document.getElementById(`view-${tabId}`).classList.remove('hidden');
-            const idx = { 'home': 0, 'transactions': 1, 'analysis': 2, 'goals': 3 }[tabId];
-            document.querySelectorAll('.nav-item')[idx].className = "nav-item flex flex-col items-center text-blue-600 cursor-pointer w-1/4";
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function toggleAddModal() {
-            const m = document.getElementById('add-modal'); const c = document.getElementById('add-modal-content');
-            if (m.classList.contains('hidden')) { 
-                m.classList.remove('hidden'); void m.offsetWidth; m.classList.remove('opacity-0'); c.classList.remove('translate-y-full'); 
-                document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
-            } else { 
-                m.classList.add('opacity-0'); c.classList.add('translate-y-full'); setTimeout(() => m.classList.add('hidden'), 300); 
-            }
-        }
-
-        function toggleGoalModal() {
-            const m = document.getElementById('goal-modal'); const c = document.getElementById('goal-modal-content');
-            if (m.classList.contains('hidden')) { m.classList.remove('hidden'); void m.offsetWidth; m.classList.remove('opacity-0'); c.classList.remove('translate-y-full'); }
-            else { m.classList.add('opacity-0'); c.classList.add('translate-y-full'); setTimeout(() => m.classList.add('hidden'), 300); }
-        }
-
-        function toggleSettings() {
-            const m = document.getElementById('settings-modal'); const c = document.getElementById('settings-modal-content');
-            if (m.classList.contains('hidden')) { m.classList.remove('hidden'); void m.offsetWidth; m.classList.remove('opacity-0'); c.classList.remove('scale-95'); c.classList.add('scale-100'); }
-            else { m.classList.add('opacity-0'); c.classList.remove('scale-100'); c.classList.add('scale-95'); setTimeout(() => m.classList.add('hidden'), 300); }
-        }
-
-        function setTxType(type) {
-            currentTxType = type;
-            const bE = document.getElementById('btn-type-expense'); const bI = document.getElementById('btn-type-income'); const bS = document.getElementById('btn-type-saving'); const bD = document.getElementById('btn-type-debt');
-            const catLabel = document.getElementById('label-category'); const cat = document.getElementById('tx-category');
-            
-            bE.className = bI.className = bS.className = bD.className = "flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-md text-gray-500 bg-transparent";
-
-            if (type === 'expense') {
-                bE.className = "flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-md bg-white shadow-sm text-red-500"; catLabel.innerText = "Kategori";
-                cat.innerHTML = `<option value="Makanan">🍔 Makanan</option><option value="Transportasi">🚗 Transportasi</option><option value="Belanja">🛍️ Belanja</option><option value="Tagihan">📄 Tagihan</option><option value="Lainnya">✨ Lainnya</option>`;
-                cat.disabled = false;
-            } else if (type === 'income') {
-                bI.className = "flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-md bg-white shadow-sm text-green-500"; catLabel.innerText = "Kategori";
-                cat.innerHTML = `<option value="Gaji">💼 Gaji</option><option value="Bonus">🎁 Bonus</option><option value="Investasi">📈 Investasi</option><option value="Lainnya">✨ Lainnya</option>`;
-                cat.disabled = false;
-            } else if (type === 'debt') {
-                bD.className = "flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-md bg-white shadow-sm text-purple-600"; catLabel.innerText = "Kategori Otomatis";
-                cat.innerHTML = `<option value="Hutang">💜 Pelunasan Hutang</option>`;
-                cat.disabled = true;
-            } else if (type === 'saving') {
-                bS.className = "flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-md bg-teal-50 shadow-sm text-teal-600"; catLabel.innerText = "Pilih Target Nabung";
-                cat.innerHTML = goals.length > 0 ? goals.map(g => `<option value="${g.id}">🎯 ${g.name}</option>`).join('') : `<option value="">⚠️ Buat Target Terlebih Dahulu!</option>`;
-                cat.disabled = false;
-            }
-        }
-
-        function handleFormSubmit(e) {
-            e.preventDefault();
-            const amount = parseInt(document.getElementById('tx-amount').value);
-            const category = document.getElementById('tx-category').value;
-            
-            const dateInput = document.getElementById('tx-date').value; 
-            if(!amount || amount <= 0 || !dateInput || (currentTxType === 'saving' && !category)) return;
-            
-            const selectedDate = new Date(dateInput);
-            const now = new Date();
-            selectedDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
-            
-            transactions.push({ 
-                id: Date.now(), type: currentTxType, amount: amount, category: category, 
-                source: document.getElementById('tx-source').value, note: document.getElementById('tx-note').value, 
-                date: selectedDate.toISOString()
-            });
-            
-            saveDataToLocal(); updateDashboard(); document.getElementById('tx-form').reset(); toggleAddModal(); showToast('Tersimpan di HP!');
-        }
-
-        function handleGoalSubmit(e) {
-            e.preventDefault();
-            const name = document.getElementById('goal-name').value; const amount = parseInt(document.getElementById('goal-amount').value);
-            if(!amount || amount <= 0 || !name) return;
-            goals.push({ id: Date.now(), name: name, target: amount });
-            saveDataToLocal(); updateDashboard(); document.getElementById('goal-form').reset(); toggleGoalModal(); showToast('Target ditambahkan!');
-        }
-
-        function deleteGoal(id) {
-            if(confirm("Hapus target nabung ini? Riwayat tabungan terkait target ini juga akan terhapus.")) {
-                goals = goals.filter(g => g.id !== id);
-                transactions = transactions.filter(tx => !(tx.type === 'saving' && tx.category == id));
-                saveDataToLocal(); updateDashboard(); showToast('Target dihapus!');
-            }
-        }
-
-        function backupShare() {
-            const dataToBackup = { transactions: transactions, accounts: accounts, goals: goals };
-            const dataStr = JSON.stringify(dataToBackup);
-            try {
-                if (navigator.share) {
-                    navigator.share({ title: 'Backup DompetKu', text: dataStr }).then(() => {
-                        toggleSettings(); showToast("Teks backup berhasil dibagikan!");
-                    }).catch(console.error);
-                } else { backupCopy(); }
-            } catch (err) { backupCopy(); }
-        }
-
-        function backupCopy() {
-            const dataToBackup = { transactions: transactions, accounts: accounts, goals: goals };
-            const dataStr = JSON.stringify(dataToBackup);
-            const textArea = document.createElement("textarea");
-            textArea.value = dataStr;
-            document.body.appendChild(textArea);
-            textArea.select();
-            document.execCommand("copy");
-            textArea.remove();
-            toggleSettings();
-            alert("✅ BERHASIL!\nKode Backup telah disalin (Copy) ke HP Anda.\n\nSilakan 'Paste' kode tersebut ke pesan WhatsApp Anda sendiri, Google Keep, atau Note sebagai cadangan.");
-        }
-
-        function restorePaste() {
-            const pastedData = prompt("Tempel (Paste) kode backup Anda di kolom bawah ini:");
-            if (!pastedData) return;
-            try {
-                const importedData = JSON.parse(pastedData);
-                if (importedData.transactions && importedData.accounts && importedData.goals) {
-                    transactions = importedData.transactions.map(tx => ({...tx, date: new Date(tx.date)}));
-                    accounts = importedData.accounts; 
-                    goals = importedData.goals;
-                    saveDataToLocal(); updateDropdowns(); updateDashboard();
-                    toggleSettings(); showToast("✅ Data berhasil dipulihkan!");
-                } else { alert("❌ Kode backup tidak valid!"); }
-            } catch (err) { alert("❌ Format kode salah atau terpotong!"); }
-        }
-
-        function restoreData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const importedData = JSON.parse(e.target.result);
-                    if (importedData.transactions && importedData.accounts && importedData.goals) {
-                        transactions = importedData.transactions.map(tx => ({...tx, date: new Date(tx.date)}));
-                        accounts = importedData.accounts; goals = importedData.goals;
-                        saveDataToLocal(); updateDropdowns(); updateDashboard();
-                        toggleSettings(); showToast("✅ Data berhasil dipulihkan!");
-                    } else { showToast("File backup tidak valid!"); }
-                } catch (err) { showToast("Gagal membaca file!"); }
-            };
-            reader.readAsText(file);
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast'); document.getElementById('toast-msg').innerText = msg;
-            toast.classList.remove('opacity-0', '-translate-y-4'); toast.classList.add('opacity-100', 'translate-y-0');
-            setTimeout(() => { toast.classList.remove('opacity-100', 'translate-y-0'); toast.classList.add('opacity-0', '-translate-y-4'); }, 3000);
-        }
-
-        window.onload = () => { updateDropdowns(); updateDashboard(); setTxType('expense'); };
-    </script>
-</body>
-</html>
-
-
-
+        c
