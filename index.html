@@ -3,106 +3,138 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#111827">
+    <meta name="theme-color" content="#09090b">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="DompetKu">
+    <title>DompetKu - Fintech Pro</title>
     
-    <title>DompetKu - Dark Pro AI</title>
+    <!-- Tailwind & Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        html, body { 
-            overscroll-behavior-y: none !important; 
-            font-family: 'Inter', sans-serif; 
-            background-color: #111827; 
-            color: #F3F4F6;
-            -webkit-overflow-scrolling: touch;
+    
+    <!-- Premium Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: { zinc: { 750: '#27272a', 850: '#1f1f22', 950: '#09090b' } }
+                }
+            }
         }
-        .glass-dark { background: rgba(31, 41, 55, 0.85); backdrop-filter: blur(12px); border-top: 1px solid #374151; }
-        .card-dark { background-color: #1F2937; border: 1px solid #374151; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); }
+    </script>
+    
+    <style>
+        body { 
+            background-color: #09090b; 
+            color: #f4f4f5; 
+            -webkit-tap-highlight-color: transparent;
+        }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
-        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        
+        /* Smooth Animations */
+        .modal-enter { animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .modal-exit { animation: modalSlideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes modalSlideUp { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes modalSlideDown { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(100%); } }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+        /* Custom Date Input Icon */
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.6); cursor: pointer; }
     </style>
 </head>
-<body class="antialiased relative min-h-screen flex flex-col">
+<body class="antialiased relative min-h-screen flex flex-col selection:bg-blue-500/30">
 
     <!-- Header -->
-    <header class="fixed top-0 w-full z-40 bg-gray-900 border-b border-gray-800 text-white p-4 pt-6 flex justify-between items-center">
-        <div>
-            <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-teal-400">DompetKu</h1>
-            <p class="text-[10px] text-gray-400"><i class="fas fa-bolt text-teal-400"></i> AI Powered</p>
-        </div>
+    <header class="fixed top-0 w-full z-40 bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800/50 px-5 py-4 flex justify-between items-center transition-all">
         <div class="flex items-center gap-3">
-            <div class="flex gap-1 text-xs">
-                <select id="global-month" onchange="updateDashboard()" class="bg-gray-800 border border-gray-700 text-white p-1 rounded outline-none focus:border-blue-500"></select>
-                <select id="global-year" onchange="updateDashboard()" class="bg-gray-800 border border-gray-700 text-white p-1 rounded outline-none focus:border-blue-500"></select>
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-teal-400 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                <i class="fas fa-wallet text-white text-lg"></i>
             </div>
-            <button onclick="toggleSettings()" class="text-gray-400 hover:text-white transition text-lg p-1">
+            <div>
+                <h1 class="text-lg font-extrabold tracking-tight text-white leading-tight">DompetKu</h1>
+                <p class="text-[9px] font-medium text-teal-400 uppercase tracking-wider"><i class="fas fa-bolt mr-1"></i>AI Powered</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-2">
+            <!-- Filter Button (Fixing the Native Select Bug) -->
+            <button onclick="openFilterModal()" class="bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-zinc-700/50 flex items-center gap-1.5 transition">
+                <i class="fas fa-calendar-day text-blue-400"></i>
+                <span id="header-filter-text">Bulan Ini</span>
+            </button>
+            <!-- Settings -->
+            <button onclick="toggleModal('settings-modal')" class="w-8 h-8 rounded-full bg-zinc-800/50 flex items-center justify-center text-zinc-400 hover:text-white border border-zinc-800 transition">
                 <i class="fas fa-cog"></i>
             </button>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="pt-24 pb-28 px-4 flex-1 overflow-y-auto hide-scrollbar" id="main-content">
+    <main class="pt-24 pb-32 px-5 flex-1 overflow-y-auto hide-scrollbar" id="main-content">
         
         <!-- VIEW: BERANDA -->
-        <div id="view-home" class="view-section fade-in space-y-5">
-            <!-- Saldo & Budget Card -->
-            <div class="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-2xl p-5 shadow-xl relative overflow-hidden">
-                <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl"><i class="fas fa-wallet"></i></div>
-                <div class="flex justify-between items-start mb-1">
-                    <p class="text-xs text-gray-400">Sisa Saldo Aktif</p>
-                    <button onclick="setBudget()" class="text-[10px] bg-blue-600/20 text-blue-400 px-2 py-1 rounded border border-blue-500/30">Atur Budget</button>
-                </div>
-                <h2 class="text-3xl font-bold mb-4 text-white" id="total-balance">Rp 0</h2>
+        <div id="view-home" class="view-section fade-in space-y-6">
+            
+            <!-- Hero Balance Card -->
+            <div class="bg-zinc-900 border border-zinc-800/80 rounded-[2rem] p-6 shadow-2xl relative overflow-hidden">
+                <!-- Decorative Gradients -->
+                <div class="absolute top-0 right-0 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                <div class="absolute bottom-0 left-0 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl -ml-10 -mb-10"></div>
                 
-                <!-- Sisa Budget Progress -->
-                <div class="mb-4">
-                    <div class="flex justify-between text-[10px] text-gray-400 mb-1">
-                        <span id="budget-text">Budget: Rp 0</span>
-                        <span id="budget-percent">0% Terpakai</span>
+                <div class="relative z-10">
+                    <p class="text-[11px] font-medium text-zinc-400 mb-1">Total Saldo Aktif</p>
+                    <h2 class="text-4xl font-extrabold text-white mb-6 tracking-tight" id="total-balance">Rp 0</h2>
+                    
+                    <!-- Budget Section -->
+                    <div class="bg-zinc-950/50 rounded-2xl p-4 mb-5 border border-zinc-800/50">
+                        <div class="flex justify-between items-center mb-2.5">
+                            <p class="text-xs font-semibold text-zinc-300" id="budget-text">Budget: Rp 0</p>
+                            <button onclick="setBudget()" class="text-[10px] font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md border border-zinc-700 transition">Atur</button>
+                        </div>
+                        <div class="w-full bg-zinc-800/80 h-2 rounded-full overflow-hidden">
+                            <div id="budget-bar" class="bg-gradient-to-r from-blue-500 to-teal-400 h-2 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[10px] font-medium text-zinc-500 text-right mt-1.5" id="budget-percent">0% terpakai</p>
                     </div>
-                    <div class="w-full bg-gray-700 h-1.5 rounded-full overflow-hidden">
-                        <div id="budget-bar" class="bg-blue-500 h-1.5 rounded-full" style="width: 0%"></div>
-                    </div>
-                </div>
 
-                <div class="grid grid-cols-3 gap-2 border-t border-gray-700 pt-3">
-                    <div>
-                        <p class="text-[9px] text-gray-400">Pemasukan</p>
-                        <p class="text-xs font-semibold text-green-400" id="total-income">+ Rp 0</p>
-                    </div>
-                    <div>
-                        <p class="text-[9px] text-gray-400">Pengeluaran</p>
-                        <p class="text-xs font-semibold text-red-400" id="total-expense">- Rp 0</p>
-                    </div>
-                    <div>
-                        <p class="text-[9px] text-gray-400">Hari Ini</p>
-                        <p class="text-xs font-semibold text-orange-400" id="daily-expense">- Rp 0</p>
+                    <!-- Mini Stats -->
+                    <div class="flex justify-between items-center bg-zinc-800/30 rounded-xl p-3 border border-zinc-700/30">
+                        <div class="flex-1 text-center">
+                            <p class="text-[9px] text-zinc-500 font-semibold uppercase tracking-wider mb-1">Masuk</p>
+                            <p class="text-[11px] font-bold text-emerald-400" id="total-income">+ Rp 0</p>
+                        </div>
+                        <div class="h-6 w-px bg-zinc-700/50"></div>
+                        <div class="flex-1 text-center">
+                            <p class="text-[9px] text-zinc-500 font-semibold uppercase tracking-wider mb-1">Keluar</p>
+                            <p class="text-[11px] font-bold text-rose-400" id="total-expense">- Rp 0</p>
+                        </div>
+                        <div class="h-6 w-px bg-zinc-700/50"></div>
+                        <div class="flex-1 text-center">
+                            <p class="text-[9px] text-zinc-500 font-semibold uppercase tracking-wider mb-1">Hari Ini</p>
+                            <p class="text-[11px] font-bold text-amber-400" id="daily-expense">Rp 0</p>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Quick Categories -->
             <div>
-                <h3 class="font-semibold text-sm text-gray-300 mb-3"><i class="fas fa-chart-pie text-blue-400 mr-2"></i> Pengeluaran Terbesar</h3>
+                <h3 class="font-bold text-sm text-zinc-100 mb-3 ml-1">Pengeluaran Terbesar</h3>
                 <div class="grid grid-cols-3 gap-3" id="quick-categories"></div>
             </div>
 
             <!-- Recent Trans -->
             <div>
-                <div class="flex justify-between items-end mb-3">
-                    <h3 class="font-semibold text-sm text-gray-300"><i class="fas fa-history text-blue-400 mr-2"></i> Transaksi Terakhir</h3>
-                    <button onclick="switchTab('transactions')" class="text-[10px] text-blue-400">Lihat Semua</button>
+                <div class="flex justify-between items-end mb-3 ml-1">
+                    <h3 class="font-bold text-sm text-zinc-100">Transaksi Terakhir</h3>
+                    <button onclick="switchTab('transactions')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">Lihat Semua</button>
                 </div>
                 <div class="space-y-3" id="recent-transactions"></div>
             </div>
@@ -110,181 +142,156 @@
 
         <!-- VIEW: TRANSAKSI -->
         <div id="view-transactions" class="view-section hidden fade-in space-y-4">
-            <h2 class="font-bold text-lg text-white">Riwayat Transaksi</h2>
+            <h2 class="font-bold text-xl text-white ml-1">Semua Transaksi</h2>
             <div class="space-y-3" id="all-transactions"></div>
         </div>
 
         <!-- VIEW: ANALISA -->
         <div id="view-analysis" class="view-section hidden fade-in space-y-5">
-            <h2 class="font-bold text-lg text-white">Analisa Pengeluaran</h2>
-            <div class="card-dark p-4 rounded-2xl flex justify-center">
-                <div class="w-full max-w-[260px]"><canvas id="expenseChart" width="300" height="300"></canvas></div>
+            <h2 class="font-bold text-xl text-white ml-1">Analisa Keuangan</h2>
+            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-lg flex justify-center">
+                <div class="w-full max-w-[240px]"><canvas id="expenseChart" width="300" height="300"></canvas></div>
             </div>
-            <div class="bg-blue-900/20 p-4 rounded-xl border border-blue-500/20">
-                <h4 class="text-xs font-bold text-blue-400 mb-1"><i class="fas fa-lightbulb text-yellow-400 mr-1"></i> Insight</h4>
-                <p class="text-xs text-blue-200/70" id="insight-text">Catat pengeluaran Anda untuk melihat analisa di sini.</p>
+            <div class="bg-blue-900/10 p-4 rounded-2xl border border-blue-500/20 flex gap-3 items-start">
+                <div class="mt-0.5"><i class="fas fa-lightbulb text-yellow-500 text-lg"></i></div>
+                <div>
+                    <h4 class="text-xs font-bold text-blue-400 mb-1">Insight Pintar</h4>
+                    <p class="text-[11px] leading-relaxed text-zinc-400" id="insight-text">Belum ada data cukup bulan ini.</p>
+                </div>
             </div>
         </div>
 
         <!-- VIEW: TARGET NABUNG -->
         <div id="view-goals" class="view-section hidden fade-in space-y-4">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="font-bold text-lg text-white">Target Nabung</h2>
-                <button onclick="toggleGoalModal()" class="text-teal-400 bg-teal-900/30 px-3 py-1.5 rounded border border-teal-500/30 text-xs font-bold"><i class="fas fa-plus"></i> Tambah</button>
+            <div class="flex justify-between items-center mb-2 ml-1">
+                <h2 class="font-bold text-xl text-white">Target Tabungan</h2>
+                <button onclick="toggleModal('goal-modal')" class="text-teal-400 bg-teal-500/10 px-3 py-1.5 rounded-full border border-teal-500/20 text-xs font-bold hover:bg-teal-500/20 transition"><i class="fas fa-plus mr-1"></i> Baru</button>
             </div>
-            <div id="goals-list" class="space-y-4"></div>
+            <div id="goals-list" class="space-y-3"></div>
         </div>
     </main>
 
-    <!-- FAB -->
-    <button onclick="toggleAddModal()" class="fixed bottom-20 right-4 bg-gradient-to-br from-blue-500 to-indigo-600 text-white w-14 h-14 rounded-full shadow-lg shadow-blue-900/50 flex items-center justify-center text-xl z-30 transform active:scale-95 transition">
-        <i class="fas fa-plus"></i>
-    </button>
-
-    <!-- Bottom Nav -->
-    <nav class="glass-dark fixed bottom-0 w-full px-6 py-3 pb-safe z-30">
-        <ul class="flex justify-between items-center">
-            <li class="nav-item active flex flex-col items-center text-blue-400 cursor-pointer w-1/4" onclick="switchTab('home')">
-                <i class="fas fa-home text-lg mb-1"></i><span class="text-[9px] font-medium">Beranda</span>
+    <!-- FLOATING Bottom Nav -->
+    <nav class="fixed bottom-5 left-4 right-4 bg-zinc-900/90 border border-zinc-800 rounded-2xl shadow-2xl backdrop-blur-xl z-30 px-2 py-2">
+        <ul class="flex justify-between items-center relative">
+            <li class="nav-item active flex-1 flex flex-col items-center justify-center py-2 text-blue-500 cursor-pointer transition-colors" onclick="switchTab('home')">
+                <i class="fas fa-home text-lg mb-1"></i><span class="text-[9px] font-bold">Beranda</span>
             </li>
-            <li class="nav-item flex flex-col items-center text-gray-500 cursor-pointer w-1/4" onclick="switchTab('transactions')">
-                <i class="fas fa-list-alt text-lg mb-1"></i><span class="text-[9px] font-medium">Riwayat</span>
+            <li class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-zinc-500 hover:text-zinc-300 cursor-pointer transition-colors" onclick="switchTab('transactions')">
+                <i class="fas fa-list-alt text-lg mb-1"></i><span class="text-[9px] font-semibold">Riwayat</span>
             </li>
-            <li class="nav-item flex flex-col items-center text-gray-500 cursor-pointer w-1/4" onclick="switchTab('analysis')">
-                <i class="fas fa-chart-line text-lg mb-1"></i><span class="text-[9px] font-medium">Analisa</span>
+            <!-- Space for FAB -->
+            <li class="flex-1"></li> 
+            <li class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-zinc-500 hover:text-zinc-300 cursor-pointer transition-colors" onclick="switchTab('analysis')">
+                <i class="fas fa-chart-pie text-lg mb-1"></i><span class="text-[9px] font-semibold">Analisa</span>
             </li>
-            <li class="nav-item flex flex-col items-center text-gray-500 cursor-pointer w-1/4" onclick="switchTab('goals')">
-                <i class="fas fa-bullseye text-lg mb-1"></i><span class="text-[9px] font-medium">Target</span>
+            <li class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-zinc-500 hover:text-zinc-300 cursor-pointer transition-colors" onclick="switchTab('goals')">
+                <i class="fas fa-bullseye text-lg mb-1"></i><span class="text-[9px] font-semibold">Target</span>
             </li>
         </ul>
     </nav>
 
-    <!-- Modal Transaksi -->
-    <div id="add-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex flex-col justify-end transition-opacity opacity-0 backdrop-blur-sm">
-        <div class="bg-gray-900 border-t border-gray-800 rounded-t-3xl p-5 transform translate-y-full transition-transform duration-300 max-h-[90vh] overflow-y-auto" id="add-modal-content">
-            <div class="flex justify-between items-center mb-4">
+    <!-- Centered FAB -->
+    <button onclick="toggleModal('add-modal'); initAddTx();" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-gradient-to-br from-blue-600 to-indigo-600 text-white w-14 h-14 rounded-full shadow-lg shadow-blue-900/50 flex items-center justify-center text-xl z-40 active:scale-95 transition-transform border-4 border-[#09090b]">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- ================= MODALS ================= -->
+    
+    <!-- 1. Filter Bulan Modal (Pengganti Dropdown Header) -->
+    <div id="filter-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex justify-center items-end sm:items-center p-4 backdrop-blur-sm">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 w-full max-w-sm modal-enter" id="filter-modal-content">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-lg font-bold text-white">Pilih Periode</h3>
+                <button onclick="closeFilterModal()" class="text-zinc-500 hover:text-white"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div>
+                    <label class="block text-[10px] font-medium text-zinc-400 mb-1">Bulan</label>
+                    <select id="modal-month" class="w-full bg-zinc-800 text-white border border-zinc-700 rounded-xl p-3 outline-none focus:border-blue-500 appearance-none text-sm font-semibold"></select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-medium text-zinc-400 mb-1">Tahun</label>
+                    <select id="modal-year" class="w-full bg-zinc-800 text-white border border-zinc-700 rounded-xl p-3 outline-none focus:border-blue-500 appearance-none text-sm font-semibold"></select>
+                </div>
+            </div>
+            <button onclick="applyFilter()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-blue-900/30">Terapkan Filter</button>
+        </div>
+    </div>
+
+    <!-- 2. Modal Transaksi (Add) -->
+    <div id="add-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex justify-center items-end p-2 sm:p-4 backdrop-blur-sm">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-[2rem] p-5 w-full max-w-md modal-enter max-h-[90vh] overflow-y-auto hide-scrollbar" id="add-modal-content">
+            <div class="flex justify-between items-center mb-5">
                 <h2 class="text-lg font-bold text-white">Catat Transaksi</h2>
-                <button onclick="toggleAddModal()" class="text-gray-400 hover:text-white p-2"><i class="fas fa-times text-lg"></i></button>
+                <button onclick="toggleModal('add-modal')" class="text-zinc-500 hover:text-white bg-zinc-800 w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
             </div>
 
-            <!-- SMART INPUT AI: Teks & Image Scanner -->
-            <div class="mb-4 bg-gray-800 p-3 rounded-xl border border-teal-500/30">
-                <label class="block text-[10px] font-bold text-teal-400 mb-2"><i class="fas fa-robot"></i> FreeLLMAPI Auto-Input (Teks / Foto Struk)</label>
-                <div class="flex gap-2 mb-1">
-                    <input type="text" id="ai-text" class="flex-1 bg-gray-900 border border-gray-700 text-white rounded-lg p-2 text-xs outline-none focus:border-teal-400 transition" placeholder="Cth: 7000 makanan paylater">
-                    
-                    <label class="bg-gray-700 text-gray-300 px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-600 transition flex items-center justify-center">
+            <!-- SMART INPUT AI -->
+            <div class="mb-5 bg-zinc-800/50 p-3 rounded-2xl border border-teal-500/20">
+                <label class="block text-[10px] font-bold text-teal-400 mb-2"><i class="fas fa-robot mr-1"></i>FreeLLMAPI (Teks / Foto Struk)</label>
+                <div class="flex gap-2">
+                    <input type="text" id="ai-text" class="flex-1 bg-zinc-900 border border-zinc-700 text-white rounded-xl p-2.5 text-xs outline-none focus:border-teal-500 transition" placeholder="Cth: 7000 makan paylater">
+                    <label class="bg-zinc-700 text-zinc-300 px-3.5 py-2.5 rounded-xl cursor-pointer hover:bg-zinc-600 transition flex items-center justify-center shadow-sm">
                         <i class="fas fa-camera"></i>
                         <input type="file" id="ai-image" accept="image/*" class="hidden" onchange="previewAIImage(this)">
                     </label>
-                    
-                    <button type="button" onclick="processAI()" class="bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg font-bold transition">
+                    <button type="button" onclick="processAI()" class="bg-teal-600 hover:bg-teal-500 text-white px-3.5 py-2.5 rounded-xl font-bold transition shadow-md shadow-teal-900/30">
                         <i class="fas fa-paper-plane"></i>
                     </button>
                 </div>
-                <div id="ai-img-preview" class="hidden text-[10px] text-teal-300 mb-1 mt-1"><i class="fas fa-image"></i> Gambar siap diproses...</div>
-                <div id="ai-loading" class="hidden text-[10px] text-teal-400 mt-2 animate-pulse"><i class="fas fa-spinner fa-spin"></i> AI sedang menganalisa data...</div>
+                <div id="ai-img-preview" class="hidden text-[10px] text-teal-300 font-medium mt-2"><i class="fas fa-image mr-1"></i>Gambar disiapkan...</div>
+                <div id="ai-loading" class="hidden text-[10px] text-teal-400 mt-2 font-medium animate-pulse"><i class="fas fa-spinner fa-spin mr-1"></i>AI sedang mengekstrak data...</div>
             </div>
             
-            <div class="flex bg-gray-800 rounded-lg p-1 mb-4 gap-1 border border-gray-700">
-                <button id="btn-type-expense" onclick="setTxType('expense')" class="flex-1 py-2 text-[10px] font-bold rounded-md bg-gray-700 text-red-400 shadow-sm transition">Pengeluaran</button>
-                <button id="btn-type-income" onclick="setTxType('income')" class="flex-1 py-2 text-[10px] font-bold rounded-md text-gray-400 transition">Pemasukan</button>
-                <button id="btn-type-debt" onclick="setTxType('debt')" class="flex-1 py-2 text-[10px] font-bold rounded-md text-gray-400 transition">Hutang</button>
-                <button id="btn-type-saving" onclick="setTxType('saving')" class="flex-1 py-2 text-[10px] font-bold rounded-md text-gray-400 transition">Nabung</button>
+            <div class="flex bg-zinc-950 rounded-xl p-1 mb-5 gap-1 border border-zinc-800">
+                <button id="btn-type-expense" onclick="setTxType('expense')" class="flex-1 py-2 text-[10px] font-bold rounded-lg bg-zinc-800 text-rose-400 shadow-sm transition">Keluar</button>
+                <button id="btn-type-income" onclick="setTxType('income')" class="flex-1 py-2 text-[10px] font-bold rounded-lg text-zinc-500 hover:text-zinc-300 transition">Masuk</button>
+                <button id="btn-type-debt" onclick="setTxType('debt')" class="flex-1 py-2 text-[10px] font-bold rounded-lg text-zinc-500 hover:text-zinc-300 transition">Hutang</button>
+                <button id="btn-type-saving" onclick="setTxType('saving')" class="flex-1 py-2 text-[10px] font-bold rounded-lg text-zinc-500 hover:text-zinc-300 transition">Nabung</button>
             </div>
 
-            <form id="tx-form" onsubmit="handleFormSubmit(event)" class="space-y-3">
+            <form id="tx-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
                 <div>
-                    <label class="block text-[10px] font-medium text-gray-400 mb-1">Nominal (Rp)</label>
-                    <input type="number" id="tx-amount" required class="w-full text-2xl font-bold bg-transparent border-b border-gray-700 focus:border-blue-500 outline-none pb-1 text-white" placeholder="0">
+                    <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Nominal (Rp)</label>
+                    <input type="number" id="tx-amount" required class="w-full text-3xl font-extrabold bg-transparent border-b-2 border-zinc-700 focus:border-blue-500 outline-none pb-2 text-white transition-colors" placeholder="0">
                 </div>
                 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label id="label-category" class="block text-[10px] font-medium text-gray-400 mb-1">Kategori</label>
-                        <select id="tx-category" required class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-blue-500"></select>
+                        <label id="label-category" class="block text-[10px] font-semibold text-zinc-400 mb-1">Kategori</label>
+                        <select id="tx-category" required class="w-full bg-zinc-800 border border-zinc-700 text-white rounded-xl p-3 text-xs outline-none focus:border-blue-500 appearance-none font-medium"></select>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-medium text-gray-400 mb-1">Tanggal</label>
-                        <input type="date" id="tx-date" required class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-blue-500">
+                        <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Tanggal</label>
+                        <input type="date" id="tx-date" required class="w-full bg-zinc-800 border border-zinc-700 text-white rounded-xl p-3 text-xs outline-none focus:border-blue-500 font-medium">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[10px] font-medium text-gray-400 mb-1">Sumber Dana</label>
-                        <select id="tx-source" onchange="checkNewSource(this)" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-blue-500"></select>
+                        <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Sumber Dana</label>
+                        <select id="tx-source" onchange="checkNewSource(this)" class="w-full bg-zinc-800 border border-zinc-700 text-white rounded-xl p-3 text-xs outline-none focus:border-blue-500 appearance-none font-medium"></select>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-medium text-gray-400 mb-1">Catatan Tambahan</label>
-                        <input type="text" id="tx-note" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-blue-500" placeholder="Opsional">
+                        <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Catatan Tambahan</label>
+                        <input type="text" id="tx-note" class="w-full bg-zinc-800 border border-zinc-700 text-white rounded-xl p-3 text-xs outline-none focus:border-blue-500 font-medium" placeholder="Opsional">
                     </div>
                 </div>
                 
-                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3.5 rounded-xl hover:bg-blue-500 mt-2 shadow-lg shadow-blue-900/50 transition">
-                    Simpan Transaksi
-                </button>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl mt-4 shadow-lg shadow-blue-900/40 transition">Simpan Transaksi</button>
             </form>
         </div>
     </div>
 
-    <!-- Modal Target Nabung -->
-    <div id="goal-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex flex-col justify-end transition-opacity opacity-0 backdrop-blur-sm">
-        <div class="bg-gray-900 border-t border-gray-800 rounded-t-3xl p-6 transform translate-y-full transition-transform duration-300" id="goal-modal-content">
+    <!-- 3. Modal Target Nabung -->
+    <div id="goal-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex justify-center items-end p-4 backdrop-blur-sm">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 w-full max-w-md modal-enter" id="goal-modal-content">
             <div class="flex justify-between items-center mb-5">
-                <h2 class="text-lg font-bold text-white">Tambah Target</h2>
-                <button onclick="toggleGoalModal()" class="text-gray-400 hover:text-white p-2"><i class="fas fa-times text-lg"></i></button>
+                <h2 class="text-lg font-bold text-white">Target Baru</h2>
+                <button onclick="toggleModal('goal-modal')" class="text-zinc-500 hover:text-white"><i class="fas fa-times text-lg"></i></button>
             </div>
-            <form id="goal-form" onsubmit="handleGoalSubmit(event)" class="space-y-4">
+            <form onsubmit="handleGoalSubmit(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-gray-400 mb-1">Nama Target</label>
-                    <input type="text" id="goal-name" required class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3 text-sm outline-none focus:border-teal-500" placeholder="Cth: Dana Darurat">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-400 mb-1">Target Dana (Rp)</label>
-                    <input type="number" id="goal-amount" required class="w-full text-2xl font-bold bg-transparent border-b border-gray-700 focus:border-teal-500 outline-none pb-2 text-white" placeholder="0">
-                </div>
-                <button type="submit" class="w-full bg-teal-600 text-white font-bold py-3.5 rounded-xl hover:bg-teal-500 mt-4 shadow-lg shadow-teal-900/50">
-                    Simpan Target
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Pengaturan & Backup -->
-    <div id="settings-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex justify-center items-center p-4 transition-opacity opacity-0 backdrop-blur-sm">
-        <div class="bg-gray-900 border border-gray-800 rounded-3xl p-6 w-full max-w-sm transform scale-95 transition-transform duration-300 shadow-2xl overflow-y-auto max-h-[90vh]" id="settings-modal-content">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-lg font-bold text-white">Pengaturan</h2>
-                <button onclick="toggleSettings()" class="text-gray-400 hover:text-white p-2"><i class="fas fa-times"></i></button>
-            </div>
-            
-            <!-- Konfigurasi API FreeLLMAPI -->
-            <div class="space-y-2 mb-4">
-                <p class="text-xs font-bold text-teal-400 mb-2"><i class="fas fa-network-wired"></i> Konfigurasi FreeLLMAPI</p>
-                <input type="text" id="setting-ai-url" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-teal-500" placeholder="Base URL (cth: http://127.0.0.1:31415/v1)" onchange="localStorage.setItem('freellmapi_url', this.value)">
-                <input type="password" id="setting-ai-key" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2.5 text-xs outline-none focus:border-teal-500" placeholder="API Key (Opsional: fla_...)" onchange="localStorage.setItem('freellmapi_key', this.value)">
-                <p class="text-[9px] text-gray-500">Disimpan aman di lokal HP. URL bebas diarahkan ke local router atau cloud proxy.</p>
-            </div>
-
-            <hr class="my-3 border-gray-800">
-
-            <!-- Fitur Backup -->
-            <div class="space-y-3">
-                <p class="text-xs font-bold text-blue-400 mb-2"><i class="fas fa-database"></i> Backup & Restore</p>
-                <button onclick="backupShare()" class="w-full bg-blue-900/30 text-blue-400 border border-blue-800 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm"><i class="fas fa-share-alt"></i> Bagikan (WA/Drive)</button>
-                <button onclick="backupCopy()" class="w-full bg-gray-800 text-gray-300 border border-gray-700 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm"><i class="fas fa-copy"></i> Salin Kode Backup</button>
-                <button onclick="document.getElementById('file-upload').click()" class="w-full bg-teal-900/30 text-teal-400 border border-teal-800 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm mt-2"><i class="fas fa-folder-open"></i> Buka File .json</button>
-                <input type="file" id="file-upload" class="hidden" accept=".json" onchange="restoreData(event)">
-                <button onclick="restorePaste()" class="w-full bg-gray-800 text-gray-300 border border-gray-700 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm"><i class="fas fa-paste"></i> Tempel Kode</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast -->
-    <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-gray-800 border border-gray-700 text-white px-4 py-2 rounded-full text-xs font-medium shadow-2xl transition-all duration-300 opacity-0 -translate-y-4 pointer-events-none z-[60] flex items-center">
-        <i class="fas fa-check-circle text-teal-400 mr-2"></i><span id="toast-msg">Notifikasi</span>
-    </div>
-
-    <script>
-        c
+                    <label class="block text-xs font-medium text-zinc-400 mb-1">Nama Target</label>
+                    <input type="text" id="goal-name" required class="w-full bg-zinc-8
