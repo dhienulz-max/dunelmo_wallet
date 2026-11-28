@@ -11,12 +11,12 @@
 <style>
 *{box-sizing:border-box}
 body{background:#09090b;color:#f4f4f5;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-button{font-family:inherit}
+button{font-family:inherit; user-select: none; -webkit-user-select: none;}
 .card{background:#18181b;border:1px solid rgba(39,39,42,.8);border-radius:24px}
 .inp{width:100%;background:#27272a;border:1px solid #3f3f46;border-radius:12px;padding:12px;font-size:16px;color:#fff;outline:0;font-weight:500;font-family:inherit}
 .inp:focus{border-color:#3b82f6}
 .lbl{display:block;font-size:10px;font-weight:600;color:#a1a1aa;margin:0 0 6px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;font-size:12px;font-weight:600;background:#27272a;border:1px solid #3f3f46;color:#a1a1aa;transition:.15s}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;font-size:12px;font-weight:600;background:#27272a;border:1px solid #3f3f46;color:#a1a1aa;transition:.15s; position:relative; overflow:hidden;}
 .chip.on{background:rgba(59,130,246,.15);border-color:#3b82f6;color:#fff}
 .chip.add-btn{border-style:dashed;border-color:#52525b;color:#a1a1aa;background:transparent}
 .btn{width:100%;padding:14px;border-radius:14px;font-weight:700;font-size:14px;background:#2563eb;color:#fff;box-shadow:0 8px 20px rgba(30,64,175,.3)}
@@ -26,7 +26,6 @@ button{font-family:inherit}
 .up{animation:up .3s cubic-bezier(.16,1,.3,1)}@keyframes up{from{opacity:0;transform:translateY(60px)}}
 .fi{animation:fi .3s ease-out}@keyframes fi{from{opacity:0;transform:translateY(8px)}}
 input[type=date]{min-height:48px;-webkit-appearance:none;appearance:none}
-/* Custom Icon Date Picker For Dark Mode */
 input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.5; }
 </style>
 </head>
@@ -136,8 +135,8 @@ const DEFAULT_SRC = ['Tunai','Bank','E-Wallet','PayLater'];
 
 const TL={expense:'Keluar',income:'Masuk',debt:'Hutang',saving:'Nabung'},TC={expense:['-','#fb7185'],income:['+','#34d399'],debt:['','#fbbf24'],saving:['','#2dd4bf']};
 const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const K='dompetku_v3'; // Naik versi untuk reset struktur baru yg ada custom cat/src
-let S={tx:[],goals:[],budget:0,cats:DEFAULT_CAT,srcs:DEFAULT_SRC,ai:{url:'http://127.0.0.1:31415/v1',model:'gpt-4o-mini'}}; // Default FreeLLMAPI tanpa perlu Key
+const K='dompetku_v3';
+let S={tx:[],goals:[],budget:0,cats:JSON.parse(JSON.stringify(DEFAULT_CAT)),srcs:JSON.parse(JSON.stringify(DEFAULT_SRC)),ai:{url:'http://127.0.0.1:31415/v1',model:'gpt-4o-mini'}};
 try{
     const stored = JSON.parse(localStorage.getItem(K)||'{}');
     if(stored.tx) Object.assign(S, stored);
@@ -157,7 +156,7 @@ const hd=t=>'<div class="flex justify-between items-center mb-4"><h2 class="text
 const meta=t=>{
     if(t.type==='saving') return ['piggy-bank','#14b8a6'];
     const hit = S.cats[t.type].find(c=>c[0]===t.cat);
-    return hit ? hit.slice(1) : S.cats[t.type].slice(-1)[0].slice(1); // Default ke "Lainnya" kalo dihapus
+    return hit ? hit.slice(1) : S.cats[t.type].slice(-1)[0].slice(1);
 };
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(TT);TT=setTimeout(()=>t.style.opacity=0,2400)};
 function sheet(h){$('sb').innerHTML=h;const s=$('sheet');s.classList.remove('hidden');s.classList.add('flex')}
@@ -205,7 +204,7 @@ function render(){
 
 function delTx(id){ask('Hapus transaksi ini?',()=>{S.tx=S.tx.filter(t=>t.id!==id);save();render();toast('Transaksi dihapus')})}
 function delGoal(id){ask('Hapus target ini? Riwayat tabungan tetap tersimpan.',()=>{S.goals=S.goals.filter(g=>g.id!==id);save();render()})}
-function wipe(){S.tx=[];S.goals=[];S.budget=0;S.cats=DEFAULT_CAT;S.srcs=DEFAULT_SRC;save();render();toast('Semua data direset')}
+function wipe(){S.tx=[];S.goals=[];S.budget=0;S.cats=JSON.parse(JSON.stringify(DEFAULT_CAT));S.srcs=JSON.parse(JSON.stringify(DEFAULT_SRC));save();render();toast('Semua data direset')}
 
 function openFilter(){sheet(hd('Pilih Periode')+'<div class="flex items-center justify-between mb-4"><button onclick="chY(-1)" class="chip"><i class="fas fa-chevron-left"></i></button><span id="fy" class="font-extrabold text-lg"></span><button onclick="chY(1)" class="chip"><i class="fas fa-chevron-right"></i></button></div><div id="fm" class="grid grid-cols-3 gap-2 mb-4"></div><button onclick="goNow()" class="btn" style="background:#27272a;box-shadow:none">Kembali ke bulan ini</button>');drawF()}
 function drawF(){$('fy').textContent=Y;$('fm').innerHTML=BL.map((n,i)=>'<button onclick="M='+i+';closeSheet();render()" class="chip justify-center '+(i===M?'on':'')+'" style="padding:12px 0">'+n.slice(0,3)+'</button>').join('')}
@@ -219,7 +218,7 @@ function saveGoal(){const n=$('g-n').value.trim(),t=+$('g-t').value;if(!n||!(t>0
 function openSettings(){
   const a=S.ai;
   sheet(hd('Pengaturan')+
-  '<p class="text-[11px] text-zinc-400 mb-4 leading-relaxed">URL API untuk FreeLLMAPI (Tanpa API Key).</p>'+
+  '<p class="text-[11px] text-zinc-400 mb-4 leading-relaxed">URL API untuk FreeLLMAPI (Otomatis tembak API gratis).</p>'+
   '<label class="lbl">Base URL FreeLLMAPI</label><input id="s-url" class="inp mb-3" value="'+esc(a.url)+'" placeholder="http://127.0.0.1:31415/v1">'+
   '<label class="lbl">Model AI</label><input id="s-model" class="inp mb-5" value="'+esc(a.model)+'" placeholder="gpt-4o-mini">'+
   '<button onclick="saveSet()" class="btn mb-3 border border-zinc-700">Simpan & Tutup</button>'+
@@ -231,18 +230,39 @@ function exportData(){const a=document.createElement('a');a.href='data:text/json
 function importData(e){const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.tx){Object.assign(S,d);save();location.reload()}}catch(e){toast('File tidak valid')}};if(e.target.files[0])r.readAsText(e.target.files[0])}
 
 // MANAGE CUSTOM CATEGORIES & SOURCES
+let timerId;
+function startPressCat(idx) { timerId = setTimeout(() => { delCustomCat(idx); }, 800); }
+function startPressSrc(idx) { timerId = setTimeout(() => { delCustomSrc(idx); }, 800); }
+function cancelPress() { clearTimeout(timerId); }
+
 function addCustomCat(type){
-  const n=prompt('Masukkan nama kategori baru (cth: Servis Motor):');
+  const n=prompt('Nama kategori baru (cth: Servis Motor):');
   if(!n||n.trim()==='') return;
-  // Push dgn icon & warna default biru muda
   S.cats[type].unshift([n.trim(), 'star', '#38bdf8']); 
-  save(); drawChips(); toast('Kategori ditambahkan');
+  save(); drawChips(); toast('Kategori ditambah');
 }
+function delCustomCat(idx){
+  const cName = F.list[idx][0];
+  ask('Hapus kategori "'+esc(cName)+'"?', () => {
+    S.cats[F.type].splice(idx, 1);
+    if(F.cat === cName) F.cat = null;
+    save(); drawChips(); toast('Kategori dihapus');
+  });
+}
+
 function addCustomSrc(){
-  const n=prompt('Masukkan nama dompet/sumber dana baru (cth: Jago):');
+  const n=prompt('Nama dompet/bank baru (cth: Jago):');
   if(!n||n.trim()==='') return;
   S.srcs.push(n.trim()); 
-  save(); drawChips(); toast('Sumber dana ditambahkan');
+  save(); drawChips(); toast('Sumber dana ditambah');
+}
+function delCustomSrc(idx){
+  const sName = S.srcs[idx];
+  ask('Hapus sumber dana "'+esc(sName)+'"?', () => {
+    S.srcs.splice(idx, 1);
+    if(F.src === sName) F.src = S.srcs[0] || '';
+    save(); drawChips(); toast('Sumber dana dihapus');
+  });
 }
 
 function openAdd(type,gid){
@@ -252,7 +272,7 @@ function openAdd(type,gid){
   '<div class="bg-zinc-800/50 p-3 rounded-2xl border border-teal-500/20 mb-4"><label class="lbl" style="color:#2dd4bf"><i class="fas fa-robot mr-1"></i>Isi otomatis dengan AI (teks atau foto struk)</label><div class="flex gap-2"><input id="f-ai" class="inp" style="padding:10px" placeholder="Cth: 7000 makan paylater"><label class="chip" style="padding:0 14px"><i class="fas fa-camera"></i><input type="file" accept="image/*" class="hidden" onchange="pickImg(this)"></label><button onclick="runAI()" class="chip" style="background:#0d9488;border-color:#0d9488;color:#fff"><i class="fas fa-paper-plane"></i></button></div><p id="ai-img" class="hidden text-[10px] text-teal-300 mt-2"><i class="fas fa-image mr-1"></i>Foto siap dikirim</p><p id="ai-load" class="hidden text-[10px] text-teal-400 mt-2 animate-pulse"><i class="fas fa-spinner fa-spin mr-1"></i>AI sedang membaca data...</p></div>'+
   '<div id="c-type" class="grid grid-cols-4 gap-1 bg-zinc-950 p-1 rounded-xl border border-zinc-800 mb-4"></div>'+
   '<input id="f-amt" type="number" inputmode="numeric" class="w-full text-3xl font-extrabold bg-transparent border-b-2 border-zinc-700 focus:border-blue-500 outline-none pb-2 mb-4" placeholder="Nominal (Rp)">'+
-  '<label class="lbl">Kategori</label><div id="c-cat" class="flex flex-wrap gap-2 mb-4"></div><label class="lbl">Sumber dana</label><div id="c-src" class="flex flex-wrap gap-2 mb-4"></div>'+
+  '<label class="lbl">Kategori (Tahan untuk hapus)</label><div id="c-cat" class="flex flex-wrap gap-2 mb-4"></div><label class="lbl">Sumber dana (Tahan untuk hapus)</label><div id="c-src" class="flex flex-wrap gap-2 mb-4"></div>'+
   '<div class="grid grid-cols-2 gap-3 mb-5"><div><label class="lbl">Tanggal</label><input id="f-date" type="date" class="inp" value="'+today()+'"></div><div><label class="lbl">Catatan</label><input id="f-note" class="inp" placeholder="Opsional"></div></div><button onclick="saveTx()" class="btn">Simpan Transaksi</button>');
   drawChips();
 }
@@ -261,13 +281,20 @@ function drawChips(){
   
   F.list = F.type==='saving' ? S.goals.map(g=>[g.name,'bullseye','#14b8a6',g.id]) : S.cats[F.type];
   
-  let catsHtml = F.list.length ? F.list.map((c,i)=>'<button onclick="setCat('+i+')" class="chip '+(F.cat===c[0]?'on':'')+'"><i class="fas fa-'+c[1]+'" style="color:'+c[2]+'"></i>'+esc(c[0])+'</button>').join('') : '<p class="text-xs text-zinc-500">Belum ada pilihan.</p>';
-  
-  // Tombol tambah kategori khusus untuk non-saving
+  let catsHtml = '';
+  if(F.list.length){
+      catsHtml = F.list.map((c,i)=>
+        '<button onclick="setCat('+i+')" onmousedown="startPressCat('+i+')" onmouseup="cancelPress()" onmouseleave="cancelPress()" ontouchstart="startPressCat('+i+')" ontouchend="cancelPress()" class="chip '+(F.cat===c[0]?'on':'')+'"><i class="fas fa-'+c[1]+'" style="color:'+c[2]+'"></i>'+esc(c[0])+'</button>'
+      ).join('');
+  } else {
+      catsHtml = '<p class="text-xs text-zinc-500">Belum ada pilihan.</p>';
+  }
   if(F.type !== 'saving') catsHtml += '<button onclick="addCustomCat(\''+F.type+'\')" class="chip add-btn"><i class="fas fa-plus"></i></button>';
   $('c-cat').innerHTML = catsHtml;
 
-  let srcsHtml = S.srcs.map(s=>'<button onclick="F.src=\''+s+'\';drawChips()" class="chip '+(F.src===s?'on':'')+'">'+s+'</button>').join('');
+  let srcsHtml = S.srcs.map((s,i)=>
+    '<button onclick="F.src=\''+s+'\';drawChips()" onmousedown="startPressSrc('+i+')" onmouseup="cancelPress()" onmouseleave="cancelPress()" ontouchstart="startPressSrc('+i+')" ontouchend="cancelPress()" class="chip '+(F.src===s?'on':'')+'">'+s+'</button>'
+  ).join('');
   srcsHtml += '<button onclick="addCustomSrc()" class="chip add-btn"><i class="fas fa-plus"></i></button>';
   $('c-src').innerHTML = srcsHtml;
 }
@@ -294,7 +321,6 @@ async function runAI(){
   if(!txt&&!F.img)return toast('Ketik transaksi atau pilih foto struk');
   $('ai-load').classList.remove('hidden');
   try{
-    // Dinamis kirim list array dari custom cat & src yg lu udah bikin
     const catListStr = S.cats.expense.map(c=>c[0]).join(', ');
     const srcListStr = S.srcs.join(', ');
     const sys=`Ekstrak satu transaksi keuangan dari input. Balas HANYA JSON tanpa teks lain: {"type":"expense|income|debt","amount":angka rupiah,"category":"Pilih yg paling cocok atau tebak dari: ${catListStr}","source":"Pilih atau tebak dari: ${srcListStr}","note":"catatan barang singkat","date":"YYYY-MM-DD atau null"}. Hari ini ${today()}.`;
@@ -306,7 +332,6 @@ async function runAI(){
     
     F.type=o.type==='income'||o.type==='debt'?o.type:'expense';
     
-    // Simpen otomatis kalau kategori/src itu hal yg baru
     const aiCat = String(o.category).trim();
     const hitCat = S.cats[F.type].find(c=>c[0].toLowerCase()===aiCat.toLowerCase());
     if(hitCat) { F.cat = hitCat[0]; } 
