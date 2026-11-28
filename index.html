@@ -1,292 +1,215 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#09090b">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>DompetKu - Fintech Pro</title>
-    
-    <!-- Tailwind & Icons -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <!-- Premium Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
-                    colors: { zinc: { 750: '#27272a', 850: '#1f1f22', 950: '#09090b' } }
-                }
-            }
-        }
-    </script>
-    
-    <style>
-        body { 
-            background-color: #09090b; 
-            color: #f4f4f5; 
-            -webkit-tap-highlight-color: transparent;
-        }
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
-        /* Smooth Animations */
-        .modal-enter { animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        .modal-exit { animation: modalSlideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        @keyframes modalSlideUp { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes modalSlideDown { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(100%); } }
-        
-        .fade-in { animation: fadeIn 0.4s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.6); cursor: pointer; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<title>DompetKu</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{background:#09090b;color:#f4f4f5;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font-family:inherit}
+.card{background:#18181b;border:1px solid rgba(39,39,42,.8);border-radius:24px}
+.inp{width:100%;background:#27272a;border:1px solid #3f3f46;border-radius:12px;padding:12px;font-size:16px;color:#fff;outline:0;font-weight:500;font-family:inherit}
+.inp:focus{border-color:#3b82f6}
+.lbl{display:block;font-size:10px;font-weight:600;color:#a1a1aa;margin:0 0 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;font-size:12px;font-weight:600;background:#27272a;border:1px solid #3f3f46;color:#a1a1aa;transition:.15s}
+.chip.on{background:rgba(59,130,246,.15);border-color:#3b82f6;color:#fff}
+.btn{width:100%;padding:14px;border-radius:14px;font-weight:700;font-size:14px;background:#2563eb;color:#fff;box-shadow:0 8px 20px rgba(30,64,175,.3)}
+.btn:active,.chip:active{transform:scale(.97)}
+.nv{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;font-size:9px;font-weight:700;color:#71717a}
+.nv i{font-size:18px}.nv.on{color:#3b82f6}
+.up{animation:up .3s cubic-bezier(.16,1,.3,1)}@keyframes up{from{opacity:0;transform:translateY(60px)}}
+.fi{animation:fi .3s ease-out}@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+input[type=date]{min-height:48px;-webkit-appearance:none;appearance:none}
+</style>
 </head>
-<body class="antialiased relative min-h-screen flex flex-col selection:bg-blue-500/30">
+<body>
 
-    <!-- Header -->
-    <header class="fixed top-0 w-full z-40 bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800/50 px-5 py-4 flex justify-between items-center transition-all">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-teal-400 flex items-center justify-center shadow-lg shadow-blue-500/20">
-                <i class="fas fa-wallet text-white text-lg"></i>
-            </div>
-            <div>
-                <h1 class="text-lg font-extrabold tracking-tight text-white leading-tight">DompetKu</h1>
-                <p class="text-[9px] font-medium text-teal-400 uppercase tracking-wider"><i class="fas fa-bolt mr-1"></i>AI Powered</p>
-            </div>
+<header class="fixed top-0 inset-x-0 z-40 bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800/50 px-5 pb-3 flex justify-between items-center" style="padding-top:calc(env(safe-area-inset-top,0px) + 12px)">
+  <div class="flex items-center gap-3">
+    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-teal-400 flex items-center justify-center shadow-lg shadow-blue-500/20"><i class="fas fa-wallet text-white"></i></div>
+    <div><h1 class="text-lg font-extrabold leading-tight">DompetKu</h1><p class="text-[10px] font-semibold text-teal-400"><i class="fas fa-bolt mr-1"></i>AI Powered</p></div>
+  </div>
+  <div class="flex items-center gap-2">
+    <button onclick="openFilter()" class="chip" style="border-radius:999px;color:#e4e4e7"><i class="fas fa-calendar-day text-blue-400"></i><span id="hf">Bulan Ini</span></button>
+    <button onclick="openSettings()" class="chip" style="border-radius:999px;padding:8px 11px"><i class="fas fa-cog"></i></button>
+  </div>
+</header>
+
+<main class="px-5 pb-44" style="padding-top:calc(env(safe-area-inset-top,0px) + 88px)">
+
+  <section id="v-home" class="space-y-6 fi">
+    <div class="card p-6 relative overflow-hidden shadow-2xl" style="border-radius:32px">
+      <div class="absolute -top-10 -right-10 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl"></div>
+      <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl"></div>
+      <div class="relative">
+        <p class="text-[11px] text-zinc-400 mb-1">Total Saldo Aktif</p>
+        <h2 id="bal" class="text-4xl font-extrabold tracking-tight">Rp 0</h2>
+        <p id="debt" class="text-[11px] font-semibold text-amber-400 mt-1 hidden"></p>
+        <div class="bg-zinc-950/50 rounded-2xl p-4 my-5 border border-zinc-800/50">
+          <div class="flex justify-between items-center mb-2.5">
+            <p id="bt" class="text-xs font-semibold text-zinc-300"></p>
+            <button onclick="openBudget()" class="chip" style="padding:4px 10px;font-size:10px">Atur</button>
+          </div>
+          <div class="h-2 bg-zinc-800 rounded-full overflow-hidden"><div id="bb" class="h-2 rounded-full" style="width:0"></div></div>
+          <p id="bp" class="text-[10px] text-zinc-500 text-right mt-1.5"></p>
         </div>
-        
-        <div class="flex items-center gap-2">
-            <!-- Filter Button -->
-            <button onclick="openFilterModal()" class="bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-zinc-700/50 flex items-center gap-1.5 transition">
-                <i class="fas fa-calendar-day text-blue-400"></i>
-                <span id="header-filter-text">Bulan Ini</span>
-            </button>
-            <button onclick="toggleModal('settings-modal')" class="w-8 h-8 rounded-full bg-zinc-800/50 flex items-center justify-center text-zinc-400 hover:text-white border border-zinc-800 transition">
-                <i class="fas fa-cog"></i>
-            </button>
+        <div class="flex items-center bg-zinc-800/30 rounded-xl p-3 border border-zinc-700/30 text-center">
+          <div class="flex-1"><p class="text-[10px] text-zinc-500 font-semibold mb-1">Masuk</p><p id="si" class="text-[11px] font-bold text-emerald-400"></p></div>
+          <div class="h-6 w-px bg-zinc-700/50"></div>
+          <div class="flex-1"><p class="text-[10px] text-zinc-500 font-semibold mb-1">Keluar</p><p id="se" class="text-[11px] font-bold text-rose-400"></p></div>
+          <div class="h-6 w-px bg-zinc-700/50"></div>
+          <div class="flex-1"><p class="text-[10px] text-zinc-500 font-semibold mb-1">Hari Ini</p><p id="sd" class="text-[11px] font-bold text-amber-400"></p></div>
         </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="pt-24 pb-32 px-5 flex-1 overflow-y-auto hide-scrollbar" id="main-content">
-        
-        <!-- VIEW: BERANDA -->
-        <div id="view-home" class="view-section fade-in space-y-6">
-            
-            <!-- Hero Balance Card -->
-            <div class="bg-zinc-900 border border-zinc-800/80 rounded-[2rem] p-6 shadow-2xl relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
-                <div class="absolute bottom-0 left-0 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl -ml-10 -mb-10"></div>
-                
-                <div class="relative z-10">
-                    <p class="text-[11px] font-medium text-zinc-400 mb-1">Total Saldo Aktif</p>
-                    <h2 class="text-4xl font-extrabold text-white mb-6 tracking-tight" id="total-balance">Rp 0</h2>
-                    
-                    <div class="bg-zinc-950/50 rounded-2xl p-4 mb-5 border border-zinc-800/50">
-                        <div class="flex justify-between items-center mb-2.5">
-                            <p class="text-xs font-semibold text-zinc-300" id="budget-text">Budget: Rp 0</p>
-                            <button onclick="setBudget()" class="text-[10px] font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md border border-zinc-700 transition">Atur</button>
-                        </div>
-                        <div class="w-full bg-zinc-800/80 h-2 rounded-full overflow-hidden">
-                            <div id="budget-bar" class="bg-gradient-to-r from-blue-500 to-teal-400 h-2 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
-                        </div>
-                        <p class="text-[10px] font-medium text-zinc-500 text-right mt-1.5" id="budget-percent">0% terpakai</p>
-                    </div>
-
-                    <div class="flex justify-between items-center bg-zinc-800/30 rounded-xl p-3 border border-zinc-700/30">
-                        <div class="flex-1 text-center">
-                            <p class="text-[9px] text-zinc-500 font-semibold uppercase tracking-wider mb-1">Masuk</p>
-                            <p class="text-[11px] font-bold text-emerald-400" id="total-income">+ Rp 0</p>
-                        </div>
-                        <div class="h-6 w-px bg-zinc-700/50"></div>
-                        <div class="flex-1 text-center">
-                            <p class="text-[9px] text-zinc-500 font-semibold uppercase tracking-wider mb-1">Keluar</p>
-                            <p class="text-[11px] font-bold text-rose-400" id="total-expense">- Rp 0</p>
-                        </div>
-                        <div class="h-6 w-px bg-zinc-700/50"></div>
-                        <div class="flex-1 text-center">
-                            <p class="text-[9px] text-zinc-500 font-semibold uppercase tracking-wider mb-1">Hari Ini</p>
-                            <p class="text-[11px] font-bold text-amber-400" id="daily-expense">Rp 0</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Quick Categories -->
-            <div>
-                <h3 class="font-bold text-sm text-zinc-100 mb-3 ml-1">Pengeluaran Terbesar</h3>
-                <div class="grid grid-cols-3 gap-3" id="quick-categories"></div>
-            </div>
-
-            <!-- Recent Trans -->
-            <div>
-                <div class="flex justify-between items-end mb-3 ml-1">
-                    <h3 class="font-bold text-sm text-zinc-100">Transaksi Terakhir</h3>
-                    <button onclick="switchTab('transactions')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">Lihat Semua</button>
-                </div>
-                <div class="space-y-3" id="recent-transactions"></div>
-            </div>
-        </div>
-
-        <!-- VIEW: TRANSAKSI -->
-        <div id="view-transactions" class="view-section hidden fade-in space-y-4">
-            <h2 class="font-bold text-xl text-white ml-1">Semua Transaksi</h2>
-            <div class="space-y-3" id="all-transactions"></div>
-        </div>
-
-        <!-- VIEW: ANALISA -->
-        <div id="view-analysis" class="view-section hidden fade-in space-y-5">
-            <h2 class="font-bold text-xl text-white ml-1">Analisa Keuangan</h2>
-            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-lg flex justify-center">
-                <div class="w-full max-w-[240px]"><canvas id="expenseChart" width="300" height="300"></canvas></div>
-            </div>
-            <div class="bg-blue-900/10 p-4 rounded-2xl border border-blue-500/20 flex gap-3 items-start">
-                <div class="mt-0.5"><i class="fas fa-lightbulb text-yellow-500 text-lg"></i></div>
-                <div>
-                    <h4 class="text-xs font-bold text-blue-400 mb-1">Insight Pintar</h4>
-                    <p class="text-[11px] leading-relaxed text-zinc-400" id="insight-text">Belum ada data cukup bulan ini.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- VIEW: TARGET NABUNG -->
-        <div id="view-goals" class="view-section hidden fade-in space-y-4">
-            <div class="flex justify-between items-center mb-2 ml-1">
-                <h2 class="font-bold text-xl text-white">Target Tabungan</h2>
-                <button onclick="toggleModal('goal-modal')" class="text-teal-400 bg-teal-500/10 px-3 py-1.5 rounded-full border border-teal-500/20 text-xs font-bold hover:bg-teal-500/20 transition"><i class="fas fa-plus mr-1"></i> Baru</button>
-            </div>
-            <div id="goals-list" class="space-y-3"></div>
-        </div>
-    </main>
-
-    <!-- FLOATING Bottom Nav -->
-    <nav class="fixed bottom-5 left-4 right-4 bg-zinc-900/90 border border-zinc-800 rounded-2xl shadow-2xl backdrop-blur-xl z-30 px-2 py-2">
-        <ul class="flex justify-between items-center relative">
-            <li class="nav-item active flex-1 flex flex-col items-center justify-center py-2 text-blue-500 cursor-pointer transition-colors" onclick="switchTab('home')">
-                <i class="fas fa-home text-lg mb-1"></i><span class="text-[9px] font-bold">Beranda</span>
-            </li>
-            <li class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-zinc-500 hover:text-zinc-300 cursor-pointer transition-colors" onclick="switchTab('transactions')">
-                <i class="fas fa-list-alt text-lg mb-1"></i><span class="text-[9px] font-semibold">Riwayat</span>
-            </li>
-            <li class="flex-1"></li> 
-            <li class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-zinc-500 hover:text-zinc-300 cursor-pointer transition-colors" onclick="switchTab('analysis')">
-                <i class="fas fa-chart-pie text-lg mb-1"></i><span class="text-[9px] font-semibold">Analisa</span>
-            </li>
-            <li class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-zinc-500 hover:text-zinc-300 cursor-pointer transition-colors" onclick="switchTab('goals')">
-                <i class="fas fa-bullseye text-lg mb-1"></i><span class="text-[9px] font-semibold">Target</span>
-            </li>
-        </ul>
-    </nav>
-
-    <!-- Centered FAB -->
-    <button onclick="toggleModal('add-modal'); initAddTx();" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-gradient-to-br from-blue-600 to-indigo-600 text-white w-14 h-14 rounded-full shadow-lg shadow-blue-900/50 flex items-center justify-center text-xl z-40 active:scale-95 transition-transform border-4 border-[#09090b]">
-        <i class="fas fa-plus"></i>
-    </button>
-
-    <!-- ================= MODALS ================= -->
-    
-    <div id="filter-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex justify-center items-end sm:items-center p-4 backdrop-blur-sm">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 w-full max-w-sm modal-enter" id="filter-modal-content">
-            <div class="flex justify-between items-center mb-5">
-                <h3 class="text-lg font-bold text-white">Pilih Periode</h3>
-                <button onclick="closeFilterModal()" class="text-zinc-500 hover:text-white"><i class="fas fa-times text-lg"></i></button>
-            </div>
-            <div class="grid grid-cols-2 gap-3 mb-6">
-                <div>
-                    <label class="block text-[10px] font-medium text-zinc-400 mb-1">Bulan</label>
-                    <select id="modal-month" class="w-full bg-zinc-800 text-white border border-zinc-700 rounded-xl p-3 outline-none focus:border-blue-500 appearance-none text-sm font-semibold"></select>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-medium text-zinc-400 mb-1">Tahun</label>
-                    <select id="modal-year" class="w-full bg-zinc-800 text-white border border-zinc-700 rounded-xl p-3 outline-none focus:border-blue-500 appearance-none text-sm font-semibold"></select>
-                </div>
-            </div>
-            <button onclick="applyFilter()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-blue-900/30">Terapkan Filter</button>
-        </div>
+      </div>
     </div>
-
-    <div id="add-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex justify-center items-end p-2 sm:p-4 backdrop-blur-sm">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-[2rem] p-5 w-full max-w-md modal-enter max-h-[90vh] overflow-y-auto hide-scrollbar" id="add-modal-content">
-            <div class="flex justify-between items-center mb-5">
-                <h2 class="text-lg font-bold text-white">Catat Transaksi</h2>
-                <button onclick="toggleModal('add-modal')" class="text-zinc-500 hover:text-white bg-zinc-800 w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
-            </div>
-
-            <!-- SMART INPUT AI -->
-            <div class="mb-5 bg-zinc-800/50 p-3 rounded-2xl border border-teal-500/20">
-                <label class="block text-[10px] font-bold text-teal-400 mb-2"><i class="fas fa-robot mr-1"></i>FreeLLMAPI (Teks / Foto Struk)</label>
-                <div class="flex gap-2">
-                    <input type="text" id="ai-text" class="flex-1 bg-zinc-900 border border-zinc-700 text-white rounded-xl p-2.5 text-xs outline-none focus:border-teal-500 transition" placeholder="Cth: 7000 makan paylater">
-                    <label class="bg-zinc-700 text-zinc-300 px-3.5 py-2.5 rounded-xl cursor-pointer hover:bg-zinc-600 transition flex items-center justify-center shadow-sm">
-                        <i class="fas fa-camera"></i>
-                        <input type="file" id="ai-image" accept="image/*" class="hidden" onchange="previewAIImage(this)">
-                    </label>
-                    <button type="button" onclick="processAI()" class="bg-teal-600 hover:bg-teal-500 text-white px-3.5 py-2.5 rounded-xl font-bold transition shadow-md shadow-teal-900/30">
-                        <i class="fas fa-paper-plane"></i>
-                    </button>
-                </div>
-                <div id="ai-img-preview" class="hidden text-[10px] text-teal-300 font-medium mt-2"><i class="fas fa-image mr-1"></i>Gambar disiapkan...</div>
-                <div id="ai-loading" class="hidden text-[10px] text-teal-400 mt-2 font-medium animate-pulse"><i class="fas fa-spinner fa-spin mr-1"></i>AI sedang mengekstrak data...</div>
-            </div>
-            
-            <div class="flex bg-zinc-950 rounded-xl p-1 mb-5 gap-1 border border-zinc-800">
-                <button id="btn-type-expense" onclick="setTxType('expense')" class="flex-1 py-2 text-[10px] font-bold rounded-lg bg-zinc-800 text-rose-400 shadow-sm transition">Keluar</button>
-                <button id="btn-type-income" onclick="setTxType('income')" class="flex-1 py-2 text-[10px] font-bold rounded-lg text-zinc-500 hover:text-zinc-300 transition">Masuk</button>
-                <button id="btn-type-debt" onclick="setTxType('debt')" class="flex-1 py-2 text-[10px] font-bold rounded-lg text-zinc-500 hover:text-zinc-300 transition">Hutang</button>
-                <button id="btn-type-saving" onclick="setTxType('saving')" class="flex-1 py-2 text-[10px] font-bold rounded-lg text-zinc-500 hover:text-zinc-300 transition">Nabung</button>
-            </div>
-
-            <form id="tx-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
-                <div>
-                    <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Nominal (Rp)</label>
-                    <input type="number" id="tx-amount" required class="w-full text-3xl font-extrabold bg-transparent border-b-2 border-zinc-700 focus:border-blue-500 outline-none pb-2 text-white transition-colors" placeholder="0">
-                </div>
-                
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label id="label-category" class="block text-[10px] font-semibold text-zinc-400 mb-1">Kategori</label>
-                        <select id="tx-category" required class="w-full bg-zinc-800 border border-zinc-700 text-white rounded-xl p-3 text-xs outline-none focus:border-blue-500 appearance-none font-medium"></select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Tanggal</label>
-                        <input type="date" id="tx-date" required class="w-full bg-zinc-800 border border-zinc-700 text-white rounded-xl p-3 text-xs outline-none focus:border-blue-500 font-medium">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Sumber Dana</label>
-                        <select id="tx-source" onchange="checkNewSource(this)" class="w-full bg-zinc-800 border border-zinc-700 text-white rounded-xl p-3 text-xs outline-none focus:border-blue-500 appearance-none font-medium"></select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Catatan Tambahan</label>
-                        <input type="text" id="tx-note" class="w-full bg-zinc-800 border border-zinc-700 text-white rounded-xl p-3 text-xs outline-none focus:border-blue-500 font-medium" placeholder="Opsional">
-                    </div>
-                </div>
-                
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl mt-4 shadow-lg shadow-blue-900/40 transition">Simpan Transaksi</button>
-            </form>
-        </div>
+    <div>
+      <h3 class="font-bold text-sm mb-3 ml-1">Pengeluaran Terbesar</h3>
+      <div class="grid grid-cols-3 gap-3" id="top"></div>
     </div>
+    <div>
+      <div class="flex justify-between items-end mb-3 ml-1">
+        <h3 class="font-bold text-sm">Transaksi Terakhir</h3>
+        <button onclick="tab('tx')" class="text-[11px] font-semibold text-blue-400">Lihat Semua</button>
+      </div>
+      <div class="space-y-3" id="rec"></div>
+    </div>
+  </section>
 
-    <div id="goal-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex justify-center items-end p-4 backdrop-blur-sm">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 w-full max-w-md modal-enter" id="goal-modal-content">
-            <div class="flex justify-between items-center mb-5">
-                <h2 class="text-lg font-bold text-white">Target Baru</h2>
-                <button onclick="toggleModal('goal-modal')" class="text-zinc-500 hover:text-white"><i class="fas fa-times text-lg"></i></button>
-            </div>
-            <form onsubmit="handleGoalSubmit(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1">Nama Target</label>
-                    <input type="text" id="goal-name" required class="w-full bg-zinc-800 border border-zinc-700 text-white rounded-xl p-3 text-sm outline-none focus:border-teal-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1">Nominal Target (Rp)</label>
-                    <input type="number" id="goal-amount" required class="w-full text-2xl font-bold bg-transparent border-b-2 border-zinc-700 focus:bo
+  <section id="v-tx" class="hidden space-y-3 fi">
+    <h2 class="font-bold text-xl ml-1 mb-1">Semua Transaksi</h2>
+    <div class="space-y-3" id="all"></div>
+  </section>
+
+  <section id="v-ana" class="hidden space-y-5 fi">
+    <h2 class="font-bold text-xl ml-1">Analisa Keuangan</h2>
+    <div class="card p-6 flex flex-col items-center gap-6">
+      <div id="donut" class="relative w-48 h-48 rounded-full" style="background:#27272a">
+        <div class="absolute inset-6 rounded-full bg-zinc-900 flex flex-col items-center justify-center"><p class="text-[10px] text-zinc-500">Total Keluar</p><p id="dt" class="text-sm font-extrabold">Rp 0</p></div>
+      </div>
+      <div id="legend" class="w-full space-y-3"></div>
+    </div>
+    <div class="bg-blue-900/10 p-4 rounded-2xl border border-blue-500/20 flex gap-3">
+      <i class="fas fa-lightbulb text-yellow-500 text-lg mt-0.5"></i>
+      <div><h4 class="text-xs font-bold text-blue-400 mb-1">Insight Pintar</h4><p id="ins" class="text-[11px] leading-relaxed text-zinc-400"></p></div>
+    </div>
+  </section>
+
+  <section id="v-goal" class="hidden space-y-3 fi">
+    <div class="flex justify-between items-center mb-1 ml-1">
+      <h2 class="font-bold text-xl">Target Tabungan</h2>
+      <button onclick="openGoal()" class="chip" style="color:#2dd4bf;border-radius:999px"><i class="fas fa-plus"></i>Baru</button>
+    </div>
+    <div id="goals" class="space-y-3"></div>
+  </section>
+</main>
+
+<nav class="fixed left-4 right-4 z-30 bg-zinc-900/90 border border-zinc-800 rounded-2xl shadow-2xl backdrop-blur-xl px-2 py-1 grid grid-cols-5" style="bottom:calc(env(safe-area-inset-bottom,0px) + 16px)">
+  <button class="nv on" data-t="home" onclick="tab('home')"><i class="fas fa-home"></i>Beranda</button>
+  <button class="nv" data-t="tx" onclick="tab('tx')"><i class="fas fa-list-alt"></i>Riwayat</button>
+  <span></span>
+  <button class="nv" data-t="ana" onclick="tab('ana')"><i class="fas fa-chart-pie"></i>Analisa</button>
+  <button class="nv" data-t="goal" onclick="tab('goal')"><i class="fas fa-bullseye"></i>Target</button>
+</nav>
+<button onclick="openAdd()" class="fixed left-1/2 -translate-x-1/2 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-xl shadow-lg shadow-blue-900/50 border-4 border-zinc-950 active:scale-95 transition" style="bottom:calc(env(safe-area-inset-bottom,0px) + 36px)"><i class="fas fa-plus"></i></button>
+
+<div id="sheet" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/70 backdrop-blur-sm" onclick="if(event.target===this)closeSheet()">
+  <div id="sb" class="up w-full max-w-md bg-zinc-900 border-t border-zinc-800 rounded-t-3xl p-5 max-h-[90vh] overflow-y-auto" style="padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)"></div>
+</div>
+<div id="toast" class="fixed left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-zinc-100 text-zinc-900 text-xs font-bold shadow-xl pointer-events-none transition-opacity" style="opacity:0;top:calc(env(safe-area-inset-top,0px) + 84px)"></div>
+
+<script>
+const CAT={
+  expense:[['Makan','utensils','#f97316'],['Transport','car','#3b82f6'],['Belanja','bag-shopping','#ec4899'],['Tagihan','file-invoice','#eab308'],['Hiburan','gamepad','#8b5cf6'],['Kesehatan','heart-pulse','#ef4444'],['Lainnya','ellipsis','#71717a']],
+  income:[['Gaji','briefcase','#10b981'],['Bonus','gift','#14b8a6'],['Usaha','shop','#06b6d4'],['Lainnya','ellipsis','#71717a']],
+  debt:[['Pinjaman','hand-holding-dollar','#f59e0b'],['Cicilan','calendar-check','#fb923c'],['Paylater','credit-card','#a855f7'],['Lainnya','ellipsis','#71717a']]
+};
+const TL={expense:'Keluar',income:'Masuk',debt:'Hutang',saving:'Nabung'},TC={expense:['-','#fb7185'],income:['+','#34d399'],debt:['','#fbbf24'],saving:['','#2dd4bf']};
+const SRC=['Tunai','Bank','E-Wallet','PayLater'];
+const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const K='dompetku_v2';
+let S={tx:[],goals:[],budget:0,ai:{url:'',key:'',model:''}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let M=new Date().getMonth(),Y=new Date().getFullYear(),F={},CB,TT;
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const sum=a=>a.reduce((s,t)=>s+t.amount,0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const empty=t=>'<p class="col-span-3 text-center text-xs text-zinc-500 py-6">'+t+'</p>';
+const X='<button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400"><i class="fas fa-times"></i></button>';
+const hd=t=>'<div class="flex justify-between items-center mb-4"><h2 class="text-lg font-bold">'+t+'</h2>'+X+'</div>';
+const meta=t=>t.type==='saving'?['piggy-bank','#14b8a6']:(CAT[t.type].find(c=>c[0]===t.cat)||CAT[t.type].slice(-1)[0]).slice(1);
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(TT);TT=setTimeout(()=>t.style.opacity=0,2400)};
+function sheet(h){$('sb').innerHTML=h;const s=$('sheet');s.classList.remove('hidden');s.classList.add('flex')}
+function closeSheet(){const s=$('sheet');s.classList.add('hidden');s.classList.remove('flex')}
+function ask(msg,fn){CB=fn;sheet('<p class="text-sm font-semibold text-center my-5">'+msg+'</p><div class="grid grid-cols-2 gap-3"><button onclick="closeSheet()" class="chip justify-center" style="padding:13px">Batal</button><button onclick="closeSheet();CB()" class="btn" style="background:#e11d48;padding:12px;box-shadow:none">Hapus</button></div>')}
+function tab(t){['home','tx','ana','goal'].forEach(v=>$('v-'+v).classList.toggle('hidden',v!==t));document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0)}
+
+const row=t=>{const[ic,c]=meta(t),[sg,tc]=TC[t.type],lb=(t.type==='debt'||t.type==='saving')?TL[t.type]+' · ':'';
+  return '<div onclick="delTx('+t.id+')" class="card flex items-center gap-3 p-3.5 active:scale-[.98] transition" style="border-radius:18px"><div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background:'+c+'22;color:'+c+'"><i class="fas fa-'+ic+'"></i></div><div class="flex-1 min-w-0"><p class="text-[13px] font-bold truncate">'+esc(t.cat)+'</p><p class="text-[10px] text-zinc-500 truncate">'+lb+esc(t.note||t.src)+' · '+(+t.date.slice(8))+' '+BL[+t.date.slice(5,7)-1].slice(0,3)+'</p></div><p class="text-[13px] font-extrabold" style="color:'+tc+'">'+sg+rp(t.amount)+'</p></div>'};
+
+function render(){
+  const all=S.tx,by=ty=>all.filter(t=>t.type===ty),mp=Y+'-'+pad(M+1);
+  const m=all.filter(t=>t.date.startsWith(mp)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const ex=m.filter(t=>t.type==='expense'),inc=sum(m.filter(t=>t.type==='income')),exp=sum(ex);
+  const bal=sum(by('income'))-sum(by('expense'))-sum(by('saving')),debt=sum(by('debt')),b=S.budget,p=b?Math.round(exp/b*100):0;
+  const nw=new Date(),cur=M===nw.getMonth()&&Y===nw.getFullYear();
+  $('hf').textContent=cur?'Bulan Ini':BL[M].slice(0,3)+' '+Y;
+  $('bal').textContent=rp(bal);
+  $('debt').classList.toggle('hidden',!debt);$('debt').textContent='Hutang tercatat: '+rp(debt);
+  $('bt').textContent='Budget: '+rp(b);
+  $('bb').style.width=Math.min(p,100)+'%';
+  $('bb').className='h-2 rounded-full transition-all duration-700 bg-gradient-to-r '+(p>=100?'from-rose-500 to-orange-400':p>=80?'from-amber-500 to-orange-400':'from-blue-500 to-teal-400');
+  $('bp').textContent=b?p+'% terpakai · '+(b>=exp?'sisa '+rp(b-exp):'lebih '+rp(exp-b)):'Belum diatur';
+  $('si').textContent='+ '+rp(inc);$('se').textContent='- '+rp(exp);
+  $('sd').textContent=rp(sum(by('expense').filter(t=>t.date===today())));
+  const g={};ex.forEach(t=>g[t.cat]=(g[t.cat]||0)+t.amount);
+  const cs=Object.entries(g).sort((a,b)=>b[1]-a[1]);
+  const col=n=>meta({type:'expense',cat:n});
+  $('top').innerHTML=cs.length?cs.slice(0,3).map(([n,v])=>{const[ic,c]=col(n);return '<div class="card p-3 text-center" style="border-radius:18px"><div class="w-10 h-10 mx-auto mb-2 rounded-xl flex items-center justify-center" style="background:'+c+'22;color:'+c+'"><i class="fas fa-'+ic+'"></i></div><p class="text-[11px] font-bold truncate">'+esc(n)+'</p><p class="text-[10px] text-zinc-400">'+rp(v)+'</p></div>'}).join(''):empty('Belum ada pengeluaran bulan ini');
+  $('rec').innerHTML=m.length?m.slice(0,5).map(row).join(''):empty('Belum ada transaksi. Ketuk + untuk mencatat.');
+  $('all').innerHTML=m.length?m.map(row).join(''):empty('Belum ada transaksi di periode ini.');
+  if(cs.length){
+    let a=0;
+    $('donut').style.background='conic-gradient('+cs.map(([n,v])=>{const s=a;a+=v/exp*100;return col(n)[1]+' '+s+'% '+a+'%'}).join(',')+')';
+    $('dt').textContent=rp(exp);
+    $('legend').innerHTML=cs.map(([n,v])=>'<div class="flex items-center gap-2 text-xs"><span class="w-2.5 h-2.5 rounded-full" style="background:'+col(n)[1]+'"></span><span class="flex-1 font-semibold">'+esc(n)+'</span><span class="text-zinc-400">'+rp(v)+'</span><span class="w-9 text-right font-bold">'+Math.round(v/exp*100)+'%</span></div>').join('');
+    const dim=new Date(Y,M+1,0).getDate(),avg=exp/(cur?nw.getDate():dim);
+    let s='Pengeluaran terbesar: '+cs[0][0]+' ('+Math.round(cs[0][1]/exp*100)+'%). Rata-rata '+rp(avg)+' per hari.';
+    if(b)s+=avg*dim>b?' Dengan pola ini, proyeksi akhir bulan '+rp(avg*dim)+' dan melebihi budget.':' Proyeksi akhir bulan '+rp(avg*dim)+', masih dalam budget.';
+    $('ins').textContent=s;
+  }else{$('donut').style.background='#27272a';$('dt').textContent='Rp 0';$('legend').innerHTML='';$('ins').textContent='Belum ada pengeluaran di periode ini.'}
+  $('goals').innerHTML=S.goals.length?S.goals.map(g=>{const sv=sum(all.filter(t=>t.goal===g.id)),p=Math.min(100,Math.round(sv/g.target*100));
+    return '<div class="card p-4"><div class="flex justify-between items-start mb-3"><div><p class="font-bold text-sm">'+esc(g.name)+'</p><p class="text-[11px] text-zinc-400">'+rp(sv)+' / '+rp(g.target)+'</p></div><span class="text-teal-400 font-extrabold text-sm">'+p+'%</span></div><div class="h-2 bg-zinc-800 rounded-full overflow-hidden mb-3"><div class="h-2 rounded-full bg-gradient-to-r from-teal-500 to-emerald-400" style="width:'+p+'%"></div></div><div class="flex gap-2"><button onclick="openAdd(\'saving\','+g.id+')" class="chip flex-1 justify-center" style="color:#2dd4bf"><i class="fas fa-piggy-bank"></i>Nabung</button><button onclick="delGoal('+g.id+')" class="chip"><i class="fas fa-trash"></i></button></div></div>'}).join(''):empty('Belum ada target. Ketuk Baru untuk membuat.');
+}
+
+function delTx(id){ask('Hapus transaksi ini?',()=>{S.tx=S.tx.filter(t=>t.id!==id);save();render();toast('Transaksi dihapus')})}
+function delGoal(id){ask('Hapus target ini? Riwayat tabungan tetap tersimpan.',()=>{S.goals=S.goals.filter(g=>g.id!==id);save();render()})}
+function wipe(){S.tx=[];S.goals=[];S.budget=0;save();render();toast('Semua data dihapus')}
+
+function openFilter(){sheet(hd('Pilih Periode')+'<div class="flex items-center justify-between mb-4"><button onclick="chY(-1)" class="chip"><i class="fas fa-chevron-left"></i></button><span id="fy" class="font-extrabold text-lg"></span><button onclick="chY(1)" class="chip"><i class="fas fa-chevron-right"></i></button></div><div id="fm" class="grid grid-cols-3 gap-2 mb-4"></div><button onclick="goNow()" class="btn" style="background:#27272a;box-shadow:none">Kembali ke bulan ini</button>');drawF()}
+function drawF(){$('fy').textContent=Y;$('fm').innerHTML=BL.map((n,i)=>'<button onclick="M='+i+';closeSheet();render()" class="chip justify-center '+(i===M?'on':'')+'" style="padding:12px 0">'+n.slice(0,3)+'</button>').join('')}
+function chY(d){Y+=d;render();drawF()}
+function goNow(){const n=new Date();M=n.getMonth();Y=n.getFullYear();closeSheet();render()}
+
+function openBudget(){sheet(hd('Atur Budget Bulanan')+'<label class="lbl">Batas pengeluaran per bulan (Rp)</label><input id="b-in" type="number" inputmode="numeric" class="inp mb-4" value="'+(S.budget||'')+'" placeholder="Contoh: 3000000"><button onclick="S.budget=+$(\'b-in\').value||0;save();closeSheet();render()" class="btn">Simpan Budget</button>')}
+
+function openGoal(){sheet(hd('Target Baru')+'<label class="lbl">Nama target</label><input id="g-n" class="inp mb-3" placeholder="Cth: Liburan Bali"><label class="lbl">Nominal target (Rp)</label><input id="g-t" type="number" inputmode="numeric" class="inp mb-5" placeholder="5000000"><button onclick="saveGoal()" class="btn">Simpan Target</button>')}
+function saveGoal(){const n=$('g-n').value.trim(),t=+$('g-t').value;if(!n||!(t>0))return toast('Isi nama dan nominal target');S.goals.push({id:Date.now(),name:n,target:t});save();closeSheet();render()}
+
+function openSettings(){const a=S.ai;sheet(hd('Pengaturan')+'<p class="text-[11px] text-zinc-400 mb-4 leading-relaxed">Fitur AI memakai endpoint berformat OpenAI (<span class="text-zinc-300">/v1/chat/completions</span>).</p><label class="lbl">Endpoint URL</label><input id="s-url" class="inp mb-3" value="'+esc(a.url)+'" placeholder="https://.../v1/chat/completions"><label class="lbl">API Key</label><input id="s-key" type="password" class="inp mb-3" value="'+esc(a.key)+'"><label class="lbl">Model</label><input id="s-model" class="inp mb-5" value="'+esc(a.model)+'" placeholder="gpt-4o-mini"><button onclick="saveSet()" class="btn mb-2">Simpan</button><button onclick="ask(\'Hapus SEMUA data? Tidak bisa dibatalkan.\',wipe)" class="w-full py-3 text-xs font-bold text-rose-400">Hapus Semua Data</button>')}
+function saveSet(){S.ai={url:$('s-url').value.trim(),key:$('s-key').value.trim(),model:$('s-model').value.trim()};save();closeSheet();toast('Pengaturan tersimpan')}
+
+function openAdd(type,gid){
+  F={type:type||'expense',cat:null,src:'Tunai',goal:null,img:null,list:[]};
+  if(gid){const g=S.goals.find(x=>x.id===gid);if(g){F.goal=g.id;F.cat=g.name}}
+  sheet(hd('Catat Transaksi')+
+  '<div class="bg-zinc-800/50 p-3 rounded-2xl border border-teal-500/20 mb-4"><label class="lbl" style="color:#2dd4bf"><i class="fas fa-robot mr-1"></i>Isi otomatis dengan AI (teks atau foto struk)</label><div class="flex gap-2"><input id="f-ai" class="inp" style="padding:10px" placeholder="Cth: 7000 makan paylater"><label class="chip" style="padding:0 14px"><i class="fas fa-camera
